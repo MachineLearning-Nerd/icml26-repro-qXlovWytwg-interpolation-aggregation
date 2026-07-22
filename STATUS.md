@@ -1,6 +1,6 @@
 # Status — qXlovWytwg
 
-Current step: complete local evidence and Trackio record.
+Current step: local gate passed; public GitHub repository pushed.
 
 The source contains all six anchored claims with full construction/proof text:
 gamma-graph dimension, proper aggregation lower bound, finite interpolating
@@ -17,5 +17,11 @@ learner's logarithmic separation. Two unit tests and
 invalid pointwise-median assumption; the retained C5 certificate uses only the
 valid source pair-event bound.
 
-Next: complete Trackio pages, push public GitHub evidence, then atomically
-enqueue through the canonical shared Hugging Face backlog.
+Public GitHub: `MachineLearning-Nerd/icml26-repro-qXlovWytwg-interpolation-aggregation`
+at commit `727fb3b`. Trackio has individual C1--C6 pages, methods, controls,
+tests, and an explicit scope/cost conclusion.
+
+FULL_GATE_READY: qXlovWytwg
+
+Next: atomically enqueue through the canonical shared Hugging Face backlog;
+the shared drain exclusively owns Space publication and readback.
