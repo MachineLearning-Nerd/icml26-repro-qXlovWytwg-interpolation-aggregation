@@ -1,0 +1,107 @@
+
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{lmodern}
+
+\input{macros.tex}
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\providecommand{\theHalgorithm}{\arabic{algorithm}}
+\setcitestyle{authoryear,round,citesep={;},aysep={,},yysep={;}}
+\let\cite\citep
+\newcommand{\yrcite}[1]{\citeyearpar{#1}}
+
+\hypersetup{
+  pdftitle={The Interplay Between Interpolation and Aggregation in Regression: Optimal Sample Complexity},
+  pdfauthor={Mikael Moller Hogsgaard, Kasper Green Larsen, Liang-Yu Zou},
+  pdfkeywords={Machine Learning, realizable regression, interpolation, aggregation}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The Interplay Between Interpolation and Aggregation in Regression:\\ Optimal Sample Complexity}
+
+\author{
+Mikael M{\o}ller H{\o}gsgaard\textsuperscript{1,2}
+\quad
+Kasper Green Larsen\textsuperscript{1}
+\quad
+Liang-Yu Zou\textsuperscript{1}\\
+\textsuperscript{1}Department of Computer Science, Aarhus University, Aarhus, Denmark\\
+\textsuperscript{2}Department of Statistics, University of Oxford, Oxford, United Kingdom\\
+\texttt{hogsgaard@cs.au.dk}, \texttt{larsen@cs.au.dk}, \texttt{zou@cs.au.dk}
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+
+\begin{abstract}
+\input{2._Abstract.tex}
+\end{abstract}
+\input{1._Introduction.tex}
+
+\input{0.5._Relatedwork.tex}
+
+\input{0.1.summaryofresults.tex}
+
+\section*{Acknowledgements}
+While this work was carried out,
+Mikael M{\o}ller H{\o}gsgaard, Kasper Green Larsen and Liang-Yu Zou were supported by the European Union (ERC, TUCLA, 101125203).
+Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Council.
+Neither the European Union nor the granting authority can be held responsible for them. Furthermore, Mikael M{\o}ller H{\o}gsgaard was supported by an Internationalisation Fellowship from the Carlsberg Foundation.
+
+
+
+\bibliographystyle{icml2026}
+\bibliography{references.bib}
+
+
+\newpage
+\appendix
+
+\input{0.0.Definitions}
+\newpage
+\input{1.Upperbound.tex}
+
+\input{1.1.UpperboundMedianofThree.tex}
+
+\input{1.2.UpperboundSingleInterpolator.tex}
+\newpage
+\input{2.Lowerbound}
+
+\input{2.1.LowerboundERMaggregatio.tex}
+
+\input{2.2.Lowerboundfiniteagg.tex}
+
+\input{2.3.lowerboundfiniteagglargerror.tex}
+
+\input{2.4.Lowerboundproperlearner.tex}
+
+\end{document}
+

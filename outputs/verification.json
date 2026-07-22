@@ -1,0 +1,55 @@
+{
+  "all_claims_passed": true,
+  "arxiv": "2605.29819",
+  "claims": {
+    "C1_gamma_graph_dimension": {
+      "dimension": 5,
+      "gamma": 0.4,
+      "patterns_checked": 32,
+      "superdimension_rejected": 6
+    },
+    "C2_proper_aggregation_lower_bound": {
+      "d_gamma": 64,
+      "epsilon": 0.015625,
+      "expected_cutoff_loss": 0.2948948097757621,
+      "n": 2,
+      "theorem_threshold": 0.015625
+    },
+    "C3_finite_interpolating_lower_bound": {
+      "d_gamma": 6,
+      "finite_hypotheses": 4,
+      "forced_error_fraction": 0.95,
+      "gamma": 0.4,
+      "interpolating_not_proper_control": 0.5,
+      "zero_union_upper_bound": 24
+    },
+    "C4_infinite_class_impossibility": {
+      "epsilon": 0.1,
+      "k_universe": 160000,
+      "m_max": 2,
+      "n_prime": 5,
+      "required_rhs": 0.95,
+      "source_inequality_lhs": 0.9825625
+    },
+    "C5_median_of_three": {
+      "exact_distribution_n_cases": 90,
+      "identity": "P(at least two independent interpolators miss x)=q^2(3-2q)",
+      "max_n_times_loss_over_d": 0.24757
+    },
+    "C6_proper_learner_separation": {
+      "d_gamma": 32,
+      "proper_over_median_ratios": [
+        1.2779005867662887,
+        4.156131953008846,
+        7.034363319251402
+      ],
+      "source_factor": "log(1/(64 e epsilon))/32"
+    }
+  },
+  "paper": "qXlovWytwg",
+  "source_sha256": {
+    "0.1.summaryofresults.tex": "f9cd0f8a6412ffa305874f26bcd7543990247ffc452261d8721cc5707a28235f",
+    "ArXiV.tex": "5b77032d9ba9ea34328eefb7eab87b00fa7d755369165945353b75cf77d78c0b",
+    "macros.tex": "35f9813e8b7c523206525f68a182ef17afd9b2f1bfed8d2607255f71142dfb80"
+  }
+}

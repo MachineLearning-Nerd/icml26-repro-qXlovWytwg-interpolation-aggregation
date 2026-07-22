@@ -1,0 +1,236 @@
+\subsection{Proof of \cref{lem:single-interpolator}}\label{sec:Single-interpolator}
+
+The best known upper bound of the cutoff loss for single interpolator is given by Theorem 1\footnote{Theorem 1 in \cite{attias2023optimal} has a small typo in the statement from reading the proof carefully, the error decays as $O((d_{\gamma}\ln^{2}(n)+\ln(1/\delta))/n)$, which is what we stated above.} in \cite{attias2023optimal}.
+Informally speaking, it yields that: for any hypothesis class $\cH$ with $\gamma$-graph dimension $d_\gamma$ and any distribution $\cD$ over $\cX\times [0,1]$ realized by $\cH$, let $\rS$ be an i.i.d. sample of size $n$ drawn from $\cD$, then with probability at least $1-\delta$, the cutoff loss of the hypothesis returned by interpolator  $\cA$ satisfies
+\[
+\cL_\cD^\gamma(\cA(\rS)) \le O\left(\frac{d_\gamma\ln^2n+\ln(1/\delta)}{n}\right)
+.
+\]
+
+In \cref{lem:single-interpolator}, we improve the above bound by replacing the dependence on $\ln^2 n$ with $\Ln^2 (n/d_\gamma)$. For convenience, we restate the lemma here.
+
+\lemERMBound*
+
+Our proof of \cref{lem:single-interpolator} follows the same structure as that of Theorem 1 in \cite{attias2023optimal}, which consists of three steps: symmetrization, permutation, and reduction to a finite class. Similar results are also established in the proof of Theorem 4.3 in \cite{anthony2009neural}. The novelty of these steps is due to \cite{attias2023optimal} and \cite{anthony2009neural}. Our insight to the improvement comes from showing a tighter bound on the size of the finite hypothesis class reduced to. Specifically, we provide a tighter bound on the size of a disambiguation of a partial concept class (see \cref{def:partialconceptclass} and \cref{def:disambiguation}), which controls the size of the finite hypothesis class reduced to. We, now state and prove the lemma regarding the size of a disambiguation.
+
+\begin{restatable}{lemma}{lemdisambiguation}
+\label{lem:disambiguation}
+Let $\cH \subseteq \{0,1,\ast\}^{\cX}$ be a partial concept class of VC-dimension $d\ge 1$,
+where $\cX$ is a finite domain with $|\cX| = n\ge 1$.
+Then there exists a disambiguation $\overline{\cH}$ of $\cH$ such that
+\[
+\ln |\overline{\cH}| \le 2d \, \Ln^2\left(\frac{en}{d}\right).
+\]
+\end{restatable}
+
+\Cref{lem:disambiguation} strengthens Theorem 12 in \cite{alon2022theory}, which proves that $\ln|\overline{\cH}|$ is bounded by $O(d\ln^2 n)$. Our proof follows the original proof technique. However, through a more careful analysis, we use a sharper bound on the binomial sum, which leads to the improved result.
+\begin{proof}[Proof of \cref{lem:disambiguation}]
+    In the case that $ n<d $, we can simply take the disambiguation $\overline{\cH}$ as the set of all total concepts on $\cX$, which gives $ |\overline{\cH}|\leq 2^{n} $. Since $ n<d $, we have $ \ln |\overline{\cH}|\leq n\ln2 < d\ln2 < 2d\Ln^{2}(en/d) $, concluding the proof in this case.
+
+    In the case that $d\leq n<6d$, we still bound the size of disambiguation trivially as $2^n$. Notice that for $1\leq x<6$, it holds that $2\ln^2 (ex) > x\ln2$. Setting $x=n/d$, we have $\ln |\overline{\cH}|\leq n\ln2 < 2d\ln^2 ( en/d )$, concluding the proof in this case.
+
+    In the following, we assume that $ n\geq 6d $.
+    Let $\cX=\{x_1,\dots,x_n\}$. For any partial concept class $\cH'\subseteq \cH$, define the shattering strength $s(\cH')$ as the number of subsets of $\cX$ that are shattered\footnote{We remark that the empty set is also considered shattered as long as the hypothesis class is not the empty set - this implies that $s(\cH)=1$, means any point in $\cX$ is either labelled as something with in $\{0,*\}$ or $\{*,1\}$ for all hypothesis in $\cH$. This further means that given $s(\cH)=1$, no more updates will be made by the following disambiguation algorithm. When the hypothesis class $\cH=\emptyset $ is the empty set we define $s(\emptyset)=0$.}
+    by $\cH'$, i.e.,
+    \[
+    s(\cH')=|\{S\subseteq \cX: S \text{ is shattered by } \cH'\}|.
+    \]
+    Since $\cH$ has VC-dimension $d$, the VC-dimension of $\cH'$ is at most $d$, yielding $s(\cH')\leq \binom{n}{\leq d}$. For $(x,y)\in \cX\times\{0,1\}$, define the restriction of $\cH'$ on $(x,y)$ as
+    \[
+    \cH'_{(x,y)}=\{h'\in \cH': h'(x)=y\}.
+    \]
+    Then, it holds that $s(\cH')\geq s(\cH'_{(x,0)})+s(\cH'_{(x,1)})$. This is because, for any $S\subseteq \cX$, if $S$ is shattered by both $\cH'_{(x,0)}$ and $\cH'_{(x,1)}$, then $S$ and $S\cup\{x\}$ are shattered by $\cH'$ (and $\cH'_{(x,0)}$ and $\cH'_{(x,1)}$ can not shatter $S\cup\{x\}$ so it is not double counted); if $S$ is shattered by only one of $\cH'_{(x,0)}$ and $\cH'_{(x,1)}$, then $S$ is also shattered by $\cH'$; if $S$ isn't shattered by $\cH'_{(x,0)}$ or $\cH'_{(x,1)}$, then it is still possible that $\cH'$ can shatter $S$.
+
+    Also, for $\cH'\subseteq \cH$ and $x\in \cX$, let $M_{\cH'}(x)\in \{0,1\}$ be the label that maximizes the shattering strength of the restriction, i.e.,
+    \[
+    M_{\cH'}(x) = \argmax_{y \in \{0,1\}} s(\cH'_{(x,y)}),
+    \]
+    breaking ties always towards $ 1 $(or a arbitrarily way).
+
+    Now, we construct the disambiguation $\overline{\cH}$ of $\cH$. For each $h\in\cH$, we write the entries of the disambiguation $\overline{h}$ iteratively. We start with $\cH'=\cH$, for $x$ moving from $x_1$ to $x_n$, if $h(x)\neq\ast$ and $h(x)= 1-M_{\cH'}(x)$, we set $\overline{h}(x)=h(x)$ and update $\cH'=\cH'_{(x,h(x))}$; otherwise, we set $\overline{h}(x)=M_{\cH'}(x)$ and keep $\cH'$ unchanged. We repeat the process until all entries are written.
+
+    Since $ s(\cH'_{(x,M_{\cH'}(x))})\geq s(\cH'_{(x,1-M_{\cH'}(x))}) $ we have that
+    \[s(\cH')\geq s(\cH'_{(x,0)})+s(\cH'_{(x,1)}) =s(\cH'_{(x,M_{\cH'}(x))})+s(\cH'_{(x,1-M_{\cH'}(x))})\geq 2 s(\cH'_{(x,1-M_{\cH'}(x))}),
+    \]
+    implying that each time we update $\cH'$, the shattering strength is at least halved. Moreover, the hypothesis $h$ which we plan to disambiguate is always in $\cH'$, which implies $\cH'$ is always non-empty. Because the VC dimension of $\cH$ is $d$, the initial shattering strength is at most $\binom{n}{\leq d}$. For each $h\in\cH$, define $u(h)$ as the number of updates of $\cH'$. As the shattering strength was at least halved each time an update is made we have $u(h) \le \log_2(s(\cH))\le \log_2\big(\binom{n}{\leq d}\big)$.
+    Instead of using the bound $\binom{n}{\le d}\leq 2n^d$ as in the original proof, we apply the sharper inequality $\binom{n}{\leq d}\leq (\frac{en}{d})^d$, which holds for all integers $n \ge d \ge 1$.
+    Thus, the number of updates $u(h)$ satisfies\footnote{We take $0\log_2(\frac{en}{0})=0\ln(\frac{en}{0})=0$ in the following dealing with the degenerated case $d=0$, which implies that $|\Bar{\cH}|=1$, stopping the calculations at \cref{eq:disambiguation1}.}
+    \[
+    u(h) \le \log_2\big(\binom{n}{\leq d}\big)\leq d\log_2 \big( \frac{en}{d} \big) \leq 2d\ln \big( \frac{en}{d} \big).
+    \]
+    By the construction of the disambiguation process, update paths with updates in the same places will give the same disambiguation of a hypothesis. Thus, the number of update paths bounds the size of the disambiguation. The number of ways to place the updates, bounds the number of update paths, and is at most
+   \begin{align}\label{eq:disambiguation1}
+     |\overline{\cH}|\leq \binom{n}{\leq u(h)}\leq \binom{n}{\leq 2d\ln \big( \frac{en}{d} \big)}.
+    \end{align}
+    Because $n\geq 6d$, which implies $n\geq 2d\ln(\frac{en}{d})$, we can use the sharper bound on the binomial sum again to obtain
+    \[
+     |\overline{\cH}|\leq \binom{n}{\leq 2d\ln \big( \frac{en}{d} \big)}\leq \big(\frac{en}{2d\ln \big( \frac{en}{d} \big)}\big)^{2d\ln ( en/d )},
+    \]
+    which solves to
+    \[
+        \ln |\overline{\cH}|
+        \leq 2d\ln(\frac{en}{d})\cdot\big[\ln\big(\frac{en}{d}\big)-\ln\left(2\ln(\frac{en}{d})\right)\big]
+        \leq 2d\ln^2 ( \frac{en}{d} ).
+    \]
+
+    Combining the three cases concludes the proof.
+\end{proof}
+
+With \cref{lem:disambiguation} at hand, we are now ready to prove \cref{lem:single-interpolator}, before doing so we introduce some notation.
+In the following, for a training sequence $ S=((x_{1},y_{1}),\ldots,(x_{n},y_{n})) $ and a classifier $ h\in [0,1]^{\cX}, $ let $ \ls_{S}^{\not=}(h)=\frac{1}{n}\sum_{i=1}^{n}\ind\{h(x_{i})\neq y_{i}\} $ and $ \ls_{S}^{\gamma}(h)=\frac{1}{n}\sum_{i=1}^{n}\ind\{|h(x_{i})-y_{i}|>\gamma\} $.
+
+\begin{proof}[Proof of \cref{lem:single-interpolator}]
+    Let $ \eps(n,d_\gamma,\delta)= 8\frac{d_\gamma\Ln^{2}(2en/d_\gamma)+\ln{(2/\delta)}}{n}$. We want to show that for any interpolator $\cA$, $\p_{\rS\sim\cD^{n}}[\ls_\cD^\gamma(\cA(\rS))> \eps(n,d_\gamma,\delta)]\leq \delta$. If $ \eps(n,d_\gamma,\delta)\geq 1 $, the statement trivially holds since the cutoff loss is always upper bounded by $ 1 $. In the following, we assume that $ \eps(n,d_\gamma,\delta)<1 $.
+
+    By the definition of interpolator, $\cA(\rS)$ satisfies $ \ls_{\rS}^{\not=}(\cA(\rS))=0 $. The probability $\cA$ returns a bad hypothesis is thus upper bounded by the probability that there exists a hypothesis $ h\in \cH $ that interpolates the training set $ \rS $ and has cutoff loss more than $ \eps(n,d_\gamma,\delta) $, i.e.,
+    \begin{align}
+        \label{eq:single-exist}
+        \p_{\rS\sim\cD^{n}}[\ls_\cD^\gamma(\cA(\rS))> \eps(n,d_\gamma,\delta)]
+        \leq
+        \p_{\rS\sim\cD^{n}}[\exists h\in \cH: \ls_{\rS}^{\not=}(h)=0, \ls_{\cD}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)].
+    \end{align}
+
+    \paragraph*{Symmetrization.} To bound the right-hand side probability, we consider the probability of another event: there exists a hypothesis that interpolates the first sample of size $n$ while performing poorly on an independent ghost sample of the same size, i.e.,
+    \[
+    \p_{\rS_{0},\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\rS_{1}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2],
+    \]
+    where $ \rS_{0} $ and $ \rS_{1} $ are i.i.d. samples of size $ n $ drawn from $ \cD $. We notice that for any realization $ S_{0} $  of $ \rS_{0} $ such that there exists $ h'\in \cH $ with $ \ls_{S_{0}}^{\not=}(h')=0 $ and $ \ls_{\cD}^{\gamma}(h')>\eps(n,d_\gamma,\delta) $, it holds that
+    \begin{align}\label{eq:single-symmetrization-1}
+     \p_{\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{S_{0}}^{\not=}(h)=0, \cL_{\rS_{1}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2]
+     \geq
+     \p_{\rS_{1}\sim\cD^{n}}[ \cL_{\rS_{1}}^{\gamma}(h')>\varepsilon(n,d_{\gamma},\delta)/2]
+    \end{align}
+    where the inequality holds since the event on the left-hand side contains the event on the right-hand side. Moreover, by the multiplicative Chernoff bound, we have
+    \begin{align}\label{eq:single-symmetrization-2}
+      \p_{\rS_{1}\sim\cD^{n}}[ \cL_{\rS_{1}}^{\gamma}(h')\leq \eps(n,d_\gamma,\delta)/2]
+      \leq \p_{\rS_{1}\sim\cD^{n}}[ \cL_{\rS_{1}}^{\gamma}(h')\leq \ls_{\cD}^{\gamma}(h')/2]
+      &\leq  \exp{(-n \ls_{\cD}^{\gamma}(h')/8)}
+      \\
+      &\leq  \exp{(-n \varepsilon(n,d_{\gamma},\delta)/8)}\nonumber
+      \\
+      &\leq \delta/2\leq 1/2,
+    \end{align}
+    where the third inequality holds by the definition of $\eps(n,d_\gamma,\delta)$. Now combining \cref{eq:single-symmetrization-1,eq:single-symmetrization-2}, we have
+    \[
+        \p_{\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{S_{0}}^{\not=}(h)=0, \cL_{\rS_{1}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2]
+        \geq 1/2.
+    \]
+    for any realization $ S_{0} $  of $ \rS_{0} $ such that there exists $ h'\in \cH $ with $ \ls_{S_{0}}(h')=0 $ and $ \ls_{\cD}^{\gamma}(h')>\eps(n,d_\gamma,\delta) $. This implies
+    \begin{align*}
+        &\ind\{\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\cD}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)\} \\
+        &\leq
+        2\p_{\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\rS_{1}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2]
+        \ind\{\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\cD}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)\}
+    \end{align*}
+Now using this relation and combining with \cref{eq:single-exist}, we get that
+    \begin{align*}
+    &\p_{\rS\sim\cD^{n}}[\ls_\cD^\gamma(\cA(\rS))> \eps(n,d_\gamma,\delta)]
+    \\
+     &\leq
+     \p_{\rS_{0}\sim\cD^{n}}[\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\cD}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)]
+     \\
+     &=\e_{\rS_{0}\sim\cD^{n}}[\ind\{\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\cD}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)\}]
+     \\
+     &\leq
+     \e_{\rS_{0}}[ 2\p_{\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\rS_{1}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2]
+     \ind\{\exists h\in \cH: \cL_{\rS_{0}}^{= }(h)=0, \cL_{\cD}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)\}]
+     \\
+     &\leq
+     2\p_{\rS_{0},\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\rS_{1}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2].
+    \end{align*}
+    Thus, by this relation it suffices to bound the probability on the right-hand side by  $ \delta/2 $ as we will do in the following.
+
+    \paragraph*{Permutation.} For $\rS_0, \rS_1$ defined above and any permutation $ \sigma\in\{0,1\}^{n} $, let $ \rS_{\sigma}=(\rS_{\sigma_{1},1},\ldots,\rS_{\sigma_{n},n}) $ and $ \rS_{1-\sigma}=(\rS_{1-\sigma_{1},1},\ldots,\rS_{1-\sigma_{n},n}) $. Observe that $ \rS_{\sigma},\rS_{1-\sigma} $ are distributed as $ \rS_{0},\rS_{1} $. This implies
+    \begin{align*}
+      &\p_{\rS_{0},\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\rS_{1}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2]
+      \\
+      =
+        &\p_{\rS_{0},\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{\rS_{\sigma}}^{\not=}(h)=0, \cL_{\rS_{1-\sigma}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2].
+    \end{align*}
+Now let $ \boldsymbol{\sigma}=(\boldsymbol{\sigma}_{1},\ldots,\boldsymbol{\sigma}_{n}) $ be i.i.d. Bernoulli random variables independent of $ \rS_{0},\rS_{1} $, i.e. $ \p[\boldsymbol{\sigma}_{i}=0]=\p[\boldsymbol{\sigma}_{i}=1] = 1/2 $ for all $ i\in[n] $. We then have that
+    \begin{align*}
+      &\p_{\rS_{0},\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{\rS_{0}}^{\not=}(h)=0, \cL_{\rS_{1}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2]
+      \\
+      &=
+        \e_{\boldsymbol{\sigma}}\left[\p_{\rS_{0},\rS_{1}\sim\cD^{n}}[\exists h\in \cH: \cL_{\rS_{\boldsymbol{\sigma}}}^{\not=}(h)=0, \cL_{\rS_{1-\boldsymbol{\sigma}}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2]\right]
+      \\
+      &=
+        \e_{\rS_{0},\rS_{1}\sim\cD^{n}}\left[\p_{\boldsymbol{\sigma}}[\exists h\in \cH: \cL_{\rS_{\boldsymbol{\sigma}}}^{\not=}(h)=0, \cL_{\rS_{1-\boldsymbol{\sigma}}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2]\right]
+        \\
+        &\leq \sup_{S_{0},S_{1}\in (\cX\times[0,1])^{n}} \p_{\boldsymbol{\sigma}}\left[\exists h\in \cH: \cL_{S_{\boldsymbol{\sigma}}}^{\not=}(h)=0, \cL_{S_{1-\boldsymbol{\sigma}}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2\right]
+    \end{align*}
+    where the first equality holds by the distributional equivalence of $ (\rS_{0},\rS_{1}) $ and $ (\rS_{\sigma},\rS_{1-\sigma}) $ for any $ \sigma\in\{0,1\}^n $, the second equality holds by independence of $ \boldsymbol{\sigma} $, $ \rS_{0} $ and $ \rS_{1} $ and shifting order of expectation, and the last inequality holds by the definition of supremum. By the above, it suffices to show that for any fixed $ (S_{0},S_{1})\in (\cX\times[0,1])^{2n} $ it holds that
+    \begin{align*}
+        \p_{\boldsymbol{\sigma}}\left[\exists h\in \cH: \cL_{S_{\boldsymbol{\sigma}}}^{\not=}(h)=0, \cL_{S_{1-\boldsymbol{\sigma}}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2\right]
+        \leq \delta/2.
+    \end{align*}
+    \paragraph*{Reduction to a finite class.} Let $ S_{0}=((x_{0,1},y_{0,1}),\ldots,(x_{0,n},y_{0,n})),S_{1}=((x_{1,1},y_{1,1}),\ldots,(x_{1,n},y_{1,n}))\newline \in (\cX\times[0,1])^{n} $ be fixed from now on. And for any $\sigma=(\sigma_1,\ldots,\sigma_n)\in\{0,1\}^n$, let $ S_{\sigma}=( (x_{\sigma_{1},1},y_{\sigma_{1},1}),\ldots, (x_{\sigma_{n},n},y_{\sigma_{n},n}) ) $ and $ S_{1-\sigma}=( (x_{1-\sigma_{1},1},y_{1-\sigma_{1},1}),\ldots,(x_{1-\sigma_{n},n},y_{1-\sigma_{n},n}) ) $.
+
+    Now for any $ h\in \cH $, define a partial concept $ h': S_{0}\cup S_{1} \to \{0,1,\star\} $ on $ S_{0}\cup S_{1} $ as follows: for any $ j\in\{0,1\}$ and $ i\in [n] $
+\[
+    h'(x_{j,i},y_{j,i}) =
+    \begin{cases}
+        0 & \text{if } h(x_{j,i}) = y_{j,i}  \\
+        \star & \text{if } 0 < |h(x_{j,i})-y_{j,i}| \leq \gamma \\
+        1 & \text{if } \gamma < |h(x_{j,i})-y_{j,i}|
+    \end{cases}
+\]
+and let $ \cH'=\cup_{h\in\cH} \{h'\} $. We notice that by construction the VC-dimension of the partial concept class $\cH'  $ is at most the $ \gamma $-graph dimension of $ \cH $, i.e., $ d_{\gamma} $. Observing that $\cH'$ is over a finite domain $ S_{0}\cup S_{1}$ of size $ m\leq 2n $, we use \cref{lem:disambiguation} to construct a disambiguation $\overline{\cH'}$ of $\cH'$, which satisfies
+\[
+\ln |\overline{\cH'}| \le 2\text{VC}(\cH')\Ln^2\left(\frac{em}{\text{VC}(\cH')}\right)
+\le
+2d_{\gamma}\Ln^2\left(\frac{2en}{d_{\gamma}}\right)
+\]
+where, we have used the fact that function $2x\Ln^2(ey/x)$ is non-decreasing with respect to both $ x\geq 1 $ and $ y\geq 1$.
+
+We notice that for any $h\in \cH$, if $h$ interpolates $ S_{\boldsymbol{\sigma}} $  and is off by more than $\gamma$ on at least $n\varepsilon/2$ of the points in $ S_{1-\boldsymbol{\sigma}} $, the corresponding partial concept $h'\in\cH'$ is 0 on the points in $ S_{\boldsymbol{\sigma}} $ and is $1$ on the same $n\varepsilon/2$ of the points in $ S_{1-\boldsymbol{\sigma}} $. Moreover, the corresponding disambiguated concept $\overline{h'}\in\overline{\cH'}$ is 0 on the first $n$ points and is $1$ on those same $n\varepsilon/2$ of the remaining points. This implies that the event $ \{\exists h\in \cH: \cL_{S_{\boldsymbol{\sigma}}}^{\not=}(h)=0, \cL_{S_{1-\boldsymbol{\sigma}}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2\} $ is contained in the event
+\[
+   \big\{\exists \overline{h'} \in \overline{\cH'} :
+        \sum_{i=1}^{n} \ind\{\overline{h'}(x_{\boldsymbol{\sigma}_{i},i},y_{\boldsymbol{\sigma}_{i},i})=1\}=0,
+        \sum_{i=1}^{n} \ind\{\overline{h'}(x_{1-\boldsymbol{\sigma}_{i},i},y_{1-\boldsymbol{\sigma}_{i},i})=1\} \geq n\varepsilon(n,d_{\gamma},\delta)/2
+    \big\}.
+\]
+Using this we have that
+\begin{align*}
+    &\p_{\boldsymbol{\sigma}}\left[\exists h\in \cH: \cL_{S_{\boldsymbol{\sigma}}}^{\not=}(h)=0, \cL_{S_{1-\boldsymbol{\sigma}}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2\right]
+    \\
+    &\leq
+    \p_{\boldsymbol{\sigma}}\left[\exists \overline{h'} \in \overline{\cH'} :
+        \sum_{i=1}^{n} \ind\{\overline{h'}(x_{\boldsymbol{\sigma}_{i},i},y_{\boldsymbol{\sigma}_{i},i})=1\}=0,
+        \sum_{i=1}^{n} \ind\{\overline{h'}(x_{1-\boldsymbol{\sigma}_{i},i},y_{1-\boldsymbol{\sigma}_{i},i})=1\} \geq n\varepsilon(n,d_{\gamma},\delta)/2
+    \right]
+    \\
+    &\leq
+    \sum_{\overline{h'}\in\overline{\cH'}} \p_{\boldsymbol{\sigma}}\left[
+        \sum_{i=1}^{n} \ind\{\overline{h'}(x_{\boldsymbol{\sigma}_{i},i},y_{\boldsymbol{\sigma}_{i},i})=1\}=0,
+        \sum_{i=1}^{n} \ind\{\overline{h'}(x_{1-\boldsymbol{\sigma}_{i},i},y_{1-\boldsymbol{\sigma}_{i},i})=1\} \geq n\varepsilon(n,d_{\gamma},\delta)/2
+    \right]
+\end{align*}
+where the last inequality follows from the union bound.  Now, fix any $ \overline{h'}\in \overline{\cH'} $, we bound the probability inside the summation, i.e.,
+\[
+\p_{\boldsymbol{\sigma}}\left[
+        \sum_{i=1}^{n} \ind\{\overline{h'}(x_{\boldsymbol{\sigma}_{i},i},y_{\boldsymbol{\sigma}_{i},i})=1\}=0,
+        \sum_{i=1}^{n} \ind\{\overline{h'}(x_{1-\boldsymbol{\sigma}_{i},i},y_{1-\boldsymbol{\sigma}_{i},i})=1\} \geq n\varepsilon(n,d_{\gamma},\delta)/2
+    \right].
+\]
+For this probability to be non zero, it must be the case that among the $n$ pairs $ ((x_{0,i},y_{0,i}),(x_{1,i},y_{1,i})) $, there exists at least $ n\eps(n,d_\gamma,\delta)/2 $ indices $i$ such that one of $ \overline{h'}(x_{0,i},y_{0,i}),\overline{h'}(x_{1,i},y_{1,i}) $ is equal to $ 0 $ and the other is equal to $ 1 $. Assume this condition holds. Under this assumption, for the event inside the probability to occur, it must be the case that all of these pairs has the $ 0 $ entry mapped to $ S_{\sigma} $ and the $ 1 $ entry mapped to $ S_{1-\sigma} $. Since each pair is swapped with probability $ 1/2 $ independently, we have that the probability of this event is at most $ 2^{-n\eps(n,d_\gamma,\delta)/2} $.
+
+Combining this with the bound on the size of $\overline{\cH'}$, we obtain
+\begin{align*}
+    \p_{\boldsymbol{\sigma}}\left[\exists h\in \cH: \cL_{S_{\boldsymbol{\sigma}}}^{\not=}(h)=0, \cL_{S_{1-\boldsymbol{\sigma}}}^{\gamma}(h)>\varepsilon(n,d_{\gamma},\delta)/2\right]
+    &\leq
+    \sum_{h\in\overline{\cH'}} 2^{-n\eps(n,d_\gamma,\delta)/2}
+    \\
+    &\leq
+    e^{2d_{\gamma}\Ln^{2}(2en/d_{\gamma})} \cdot 2^{-n\eps(n,d_\gamma,\delta)/2}
+    \\
+    &\leq
+    e^{2d_{\gamma}\Ln^{2}(2en/d_{\gamma})-n\eps(n,d_\gamma,\delta)/4}
+    \\
+    &\leq
+    \frac{\delta}{2},
+\end{align*}
+where the second to last inequality follows from $ \ln{(2)}\geq 1/2 $ and the  last inequality follows from the definition of $ \eps(n,d_\gamma,\delta)=8\frac{d_{\gamma}\Ln^{2}(2en/d_{\gamma})+\ln{(2/\delta)}}{n} $.
+This concludes the proof of the lemma.
+
+\end{proof}

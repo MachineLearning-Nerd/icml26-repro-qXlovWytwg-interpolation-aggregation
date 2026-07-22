@@ -1,0 +1,45 @@
+\section{Introduction}
+
+\emph{Interpolation} of training data (or near-interpolation) is a recurring phenomenon in both classical machine learning and modern deep learning.
+At the same time, \emph{aggregation} procedures, including bagging, random forests, mixture-of-experts, and voting schemes, are among the most successful practical tools for improving prediction.
+In this paper, we investigate theoretically the interplay of these two features in the regression setting, addressing the following questions: when the hypothesis class is rich enough to interpolate the training data, can aggregation provably reduce error compared to a single predictor; if so, which complexity measure governs learnability for natural aggregation rules, and how do these procedures compare to general improper learning?
+
+To answer these questions formally, we adopt the realizable regression framework of \cite{attias2023optimal}.
+Given a hypothesis class $\cH\subseteq[0,1]^{\cX}$, this framework considers distributions $\cD$ over $\cX\times[0,1]$ for which a training sequence $\rS\sim\cD^{n}$ can be labeled by a hypothesis from $\cH$, modelling settings in which the class can interpolate the training data.
+In the following we call a learning algorithm an \emph{interpolator} if it always returns a hypothesis in $\cH$ that matches all training labels (i.e., a proper learner)\footnote{\cite{attias2023optimal} call such an algorithm an ERM-algorithm; however, we choose to use the word interpolator to avoid confusion with an algorithm minimizing the empirical cutoff loss \cref{eq:cutofflossdefintion}, which does not necessarily interpolate the data}.
+\cite{attias2023optimal} introduces and studies performance measured by the \emph{cutoff loss} with parameter $\gamma\in(0,1)$:
+\begin{align}
+\label{eq:cutofflossdefintion}
+\ls_{\cD}^{\gamma}(h):=\p_{(x,y)\sim\cD}[|h(x)-y|>\gamma],
+\end{align}
+which quantifies the probability of making an error larger than $\gamma$.
+Bounds on the cutoff loss control tail behavior of the predictor's deviation from the true label and therefore imply bounds on the $L_{p}$ loss by integration:
+\[
+\e_{(x,y)\sim \cD}[|h(x)-y|^{p}]
+=\textstyle\int_{0}^{1}\ls_{\cD}^{\gamma^{1/p}}(h)\,d\gamma.
+\]
+Henceforth, we use the cutoff loss, to measure performance.
+
+Building on the realizable-regression framework of \cite{attias2023optimal}, we show that the $\gamma$-graph dimension $d_{\gamma}$ (\cref{def:graphdimension}) governs the worst-case sample complexity of a broad class of natural aggregation methods, and that aggregation can strictly outperform any single proper learner.
+At the same time, we prove that these aggregation procedures remain weaker than general learners, whose learnability is characterized by the $\gamma$-OIG dimension (\cref{def:OIGdimension}) in \cite{attias2023optimal}. Below we briefly state our main results.
+
+\paragraph{Sample complexity lower bound for interpolator-based aggregation with proper rules.}
+We first consider interpolator-based aggregation algorithms that partition the training data into possibly overlapping parts, apply an interpolator to each part, and combine the resulting hypotheses via a \emph{proper} aggregation rule, one that always outputs a value equal to one of its inputs (e.g., any order statistic such as the median when the number of inputs is odd).
+We prove that for any hypothesis class with $\gamma$-graph dimension $d_{\gamma}$, there exist an interpolator and a realizable distribution such that any such interpolator-based algorithm requires sample complexity $\Omega(d_{\gamma}/\eps)$ to achieve expected cutoff loss $\eps$.
+This strengthens Theorem~1 of \cite{attias2023optimal} in the following sense: their lower bound applies to a single interpolator, while ours shows that the same $\Omega(d_{\gamma}/\eps)$ barrier persists even when the learner may train arbitrarily many interpolators on possibly overlapping subsamples and combine their predictions through any proper aggregation rule.
+\paragraph{Sample complexity lower bound for finite aggregation with interpolating rules.}
+We then consider a (broader) class: \emph{finite aggregation} algorithms that select finitely many hypotheses from $\cH$ (not necessarily via an interpolator) and combine them using an \emph{interpolating} aggregation rule, one whose output lies between the minimum and maximum of its inputs (e.g., the mean or any convex combination).
+We construct hypothesis classes with $\gamma$-graph dimension $d_{\gamma}$ for which any such algorithm requires sample complexity $\Omega(d_{\gamma}/\eps)$, showing that the worst-case sample complexity of these algorithms is also governed by $d_{\gamma}$.
+Furthermore, the constructed classes have $\gamma$-OIG dimension $3$, and are therefore learnable in $\tilde{O}(1/\eps)$ samples by a one-inclusion-graph-based algorithm of \cite{attias2023optimal}.
+This establishes an arbitrarily large gap between finite interpolating aggregation and general learning algorithms sample complexity.
+
+\paragraph{Finite interpolating aggregation cannot learn some learnable classes.}
+The previous lower bound shows how the sample complexity explicitly scales with the $\gamma$-graph dimension when finite. The next result exhibit a hypothesis class with infinite $ \gamma $-graph dimension and $\gamma$-OIG dimension $3$ (hence learnable) for which \emph{any} finite aggregation algorithm with an interpolating aggregation rule cannot achieve cutoff loss better than $1-\eps$, regardless of sample size, which for $ \eps =o(\gamma)$, implies strictly worse performance than random guessing, which achieves cutoff loss $1-\Theta(\gamma)$.
+This provides an example of a strict separation between learnability and learnability by finite interpolating aggregation: to achieve even \emph{non trivial} performance on these classes, learning algorithms must either aggregate infinitely many hypotheses or employ non-interpolating aggregation rules.
+\paragraph{Sample complexity upper bound for median-of-three interpolators is optimal.}
+While the learner of \cite{attias2023optimal} is almost information-theoretically optimal, it is not efficiently implementable. However, we show that a remarkably simple algorithm, median-of-three interpolators, taking the pointwise median of just three interpolators trained on independent samples, achieves expected cutoff loss $O(d_{\gamma}/n)$ with sample size $n$, implying a sample complexity of $O(d_{\gamma}/\eps)$, matching the above lower bounds up to constants and establishing optimality among such methods.
+
+\paragraph{Sample complexity lower bound for proper learning requires more samples than aggregation.}
+We prove that there exist hypothesis classes with $\gamma$-graph dimension $d_{\gamma}$ for which any \emph{proper} learning algorithm, one that outputs a hypothesis from $\cH$, requires sample complexity $\Omega((d_{\gamma}/\eps)\ln(1/\eps))$ to achieve expected cutoff loss $\eps$.
+Combined with our $O(d_{\gamma}/\eps)$ upper bound for median-of-three interpolators, this demonstrates that aggregation, even of just three interpolators, can be strictly more powerful than any proper learner.
+

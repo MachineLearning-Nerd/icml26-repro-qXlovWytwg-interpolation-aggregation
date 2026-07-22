@@ -1,0 +1,59 @@
+\section{Definitions}
+In this section we collect the definitions used throughout the paper.
+
+We define the truncated natural logarithm as $\Ln(x)\coloneqq \max\{2,\ln(x)\}$.
+
+For any set $ \cX $ we let $ \cX^*=\cup_{i=1}^{\infty} \cX^{i}  $, denote all finite sequences over $ \cX $.
+
+For a vector or sequence $ x=(x_{1},\ldots,x_{n}) $ we write $ \{x\}=\{x_{1},\ldots,x_{n}\} $ for the set of the elements in the vector or sequence $ x $.
+
+We say that a training sequence $ S=((x_{1},y_{1}),\ldots (x_n,y_n)) $ is \emph{realizable} by a hypothesis class $ \cH $, if there exists a hypothesis $ h \in \cH $ such that $ h(x_i) = y_i $ for all $ i=1,\ldots,n $.
+
+A distribution $ \cD $ over $ \cX \times [0,1] $ is \emph{realizable} by a hypothesis class $ \cH \subseteq [0,1]^{\cX} $ if there exists a hypothesis $ h^\star \in \cH $ such that $ h^\star(x) = y $ for all $ (x,y) $ in the support of $ \cD $.
+
+For any $ \gamma \in (0,1) $, distribution $ \cD $ over $ \cX \times [0,1] $, and hypothesis $ h: \cX \to [0,1] $, the \emph{cutoff loss} (or \emph{$\gamma$-cutoff loss}) of $ h $ with respect to $ \cD $ is defined as
+\[
+\ls_{\cD}^{\gamma}(h) = \p_{(x,y) \sim \cD}\bigl[|h(x) - y| > \gamma\bigr].
+\]
+
+For three numbers $ z_{1},z_{2},z_{3} $ we  define $ median(z_{1},z_{2},z_{3}) $ as the middle value among the three, with ties broken arbitrarily.
+
+\begin{definition}[Interpolator]
+\label{def:ERM_algorithm}
+An interpolator $ \cA:(\cX\times [0,1])^* \to \cH $ for a hypothesis class $ \cH $ is a learning algorithm that, given a realizable training sequence $ \rS=((x_1,y_1),\ldots,(x_n,y_n)) $, returns a hypothesis $ \cA(\rS)\in \cH $ such that $\cA(\rS)(x_{i})=y_{i} $ for all $ (x_{i},y_{i})\in \rS $.
+\end{definition}
+
+
+\begin{definition}[Proper Learning Algorithm]
+\label{def:Proper_learning_algorithm}
+A \emph{proper learning algorithm} $ \cA:(\cX\times [0,1])^* \to \cH $ for a hypothesis class $ \cH \subseteq [0,1]^\cX $ is a learning algorithm that, given a training sequence $ \rS=((x_1,y_1),\ldots,(x_n,y_n)) $, returns a hypothesis $ \cA(\rS)\in \cH $.
+\end{definition}
+
+\defgraphshattering*
+
+\defgraphdimension*
+
+\defERMaggregationalgorithm*
+
+\defProperAggregation*
+
+\deffinitemapalgorithm*
+
+\definterpolatingaggregation*
+
+\defOIGdimension*
+
+\begin{definition}[Partial Concept Class]\label{def:partialconceptclass}
+A \emph{partial concept class} over a domain $ \cX $ is a set $ \cH \subseteq \{0,1,\ast\}^{\cX} $, where $ \ast $ represents an undefined label. Its VC-dimension is defined as the largest integer $ d $ such that there exists a set of $ d $ points in $ \cX $ that is shattered by $ \cH $,  where a set $ \{x_{1},\ldots,x_{d}\} $  is shattered by a partial concept class if for every $ b_{1},\ldots,b_{d} \in \{0,1\} $, there exists $ h \in \cH $ such that $ h(x_{i}) = b_{i} $ for all $ i=1,\ldots,d $.
+\end{definition}
+
+\begin{definition}[Disambiguation]
+\label{def:disambiguation}
+Let $\cH \subseteq \{0,1,\ast\}^{\cX}$ be a partial concept class.
+A total concept class $\bar{\cH} \subseteq \{0,1\}^{\cX}$ is called a
+\emph{disambiguation} of $\cH$ if for every $h \in \cH$ there exists
+$\bar h \in \bar{\cH}$ such that
+\[
+\bar h(x) = h(x) \quad \text{for all } x \in \cX \text{ with } h(x) \neq \ast .
+\]
+\end{definition}

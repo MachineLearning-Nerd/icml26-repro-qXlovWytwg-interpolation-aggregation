@@ -1,0 +1,244 @@
+\subsection{Proof of \cref{thm:medianofthree}}\label{sec:Median-Of-Three}
+
+In this section, we present the proof of \cref{thm:medianofthree}, which provides an upper bound on the sample complexity of the median-of-three algorithm in the expectation regime. The argument adapted ideas to the regression setting from the work of \cite{Aden-AliHLZ24}, which showed how combining three empirical risk minimizers in realizable binary classification to get optimal sample complexity (in expectation). To the end of using the ideas of \cite{Aden-AliHLZ24}, it is important, as described in the \cref{sec:summaryofresults}, to have a sufficiently strong bound on the cutoff loss of a single interpolator. The previous bounds on the cutoff loss for a single interpolator by \cite{attias2023optimal} is not sufficient for our prove, and thus it is also crucial that we in this section improve the upper bound for the cutoff loss for a single interpolator in the realizable regression setting, stated in \cref{lem:single-interpolator}. Now we restate \cref{thm:medianofthree} for convenience.
+
+\thmMedianOfThree*
+
+To prove \cref{thm:medianofthree}, we first assume the following lemma, which we later prove.
+
+\begin{restatable}{lemma}{lemBoundSubset}
+\label{lem:bound-subset}
+Let $\gamma \in (0,1)$, let $\cH$ be a hypothesis class with $\gamma$-graph dimension $d_{\gamma}$, and let $\cD$ be a distribution over $\cX \times [0,1]$ realizable by $\cH$.
+Let $\cA$ be any interpolator, and let $\rS\sim \cD^n$ be a sample of size $n$. Let $R$ be a subset of $\cX\times [0,1]$ with $\p_{\rx,\ry}[(\rx,\ry) \in R] \neq 0$. Let $ \cD_{R} $ be the conditional distribution of $ \cD $ over $ R $.
+Then
+\[
+    \e_{\rS\sim\cD^{n}}[\cL_{\cD_R}^\gamma(\cA(\rS))] \leq 42\frac{d_\gamma\Ln^2(en\p_{\rx,\ry}[(\rx,\ry) \in R]/d_\gamma)}{n\p_{\rx,\ry}[(\rx,\ry) \in R]},
+\]
+where $\Ln(x)\coloneqq \max\{2,\ln(x)\}$.
+\end{restatable}
+
+We now prove \cref{thm:medianofthree} using \cref{lem:bound-subset}.
+\begin{proof}[Proof of \cref{thm:medianofthree}]
+We observe that the median-of-three aggregator $M$ makes an error on a point $(\rx,\ry)$ only if at least two of the three hypotheses $\cA(\rS_1)$, $\cA(\rS_2)$, and $\cA(\rS_3)$ make an error on $(\rx,\ry)$. Besides, the three samples $\rS_1$, $\rS_2$, and $\rS_3$ are independent and identically distributed, which implies that for any pair $\rS_i,\rS_j$ with $i<j$, the probability that both hypotheses make an error on $(\rx,\ry)$ is the same. Therefore, we have
+\begin{align*}
+    \e_{\rS_{1},\rS_{2},\rS_{3}\sim\cD^{n}}\left[\ls_{\cD}^{\gamma}(M)\right]
+    &= \e_{\rS_{1},\rS_{2},\rS_{3}\sim\cD^{n}}\left[ \p_{\rx,\ry}\left[|M(\rx)-\ry|>\gamma\right] \right] \\
+    &\leq \sum_{1\leq i<j\leq 3}\e_{\rS_{i},\rS_{j}\sim\cD^{n}}\left[ \p_{\rx,\ry}\left[|\cA(\rS_i)(\rx)-\ry|>\gamma , |\cA(\rS_j)(\rx)-\ry|>\gamma\right] \right] \\
+    &\leq \binom{3}{2} \e_{\rS_1,\rS_2\sim\cD^{n}}\left[ \p_{\rx,\ry}\left[|\cA(\rS_1)(\rx)-\ry|>\gamma,|\cA(\rS_2)(\rx)-\ry|>\gamma\right] \right]
+\end{align*}
+
+Next, we change the order of expectation and use the independence between $\rS_1$ and $\rS_2$ to obtain
+\begin{align*}
+    \e_{\rS_{1},\rS_{2},\rS_{3}\sim\cD^{n}}\left[\ls_{\cD}^{\gamma}(M)\right]
+    &\leq 3 \e_{\rx,\ry}\left[ \p_{\rS_1,\rS_2\sim\cD^{n}}\left[|\cA(\rS_1)(\rx)-\ry|>\gamma,|\cA(\rS_2)(\rx)-\ry|>\gamma\right] \right]\\
+    &= 3 \e_{\rx,\ry}\left[ (\p_{\rS\sim\cD^{n}}\left[|\cA(\rS)(\rx)-\ry|>\gamma\right])^2 \right]
+\end{align*}
+
+For any $(x,y)\in \cX\times [0,1]$, define $p_{x,y}=\p_{\rS\sim\cD^{n}}\left[|\cA(\rS)(x)-y|>\gamma\right]$. Then we partition $\cX\times [0,1]$ into sets
+\[
+R_i=\{(x,y)\in\cX\times[0,1]:p_{x,y}\in \left( 2^{-i},2^{-i+1} \right]\},
+\]
+where $i\in \mathbb{N}$. By the law of total probability, we have
+\begin{align*}
+    \e_{\rS_{1},\rS_{2},\rS_{3}\sim\cD^{n}}\left[\ls_{\cD}^{\gamma}(M)\right]
+    &\leq 3 \e_{\rx,\ry}\left[ p_{\rx,\ry}^2 \right]\\
+    &=3 \sum_{i=1}^\infty \e_{\rx,\ry}\left[ p_{\rx,\ry}^2 | (\rx,\ry)\in R_i \right]\p_{\rx,\ry}[(\rx,\ry)\in R_i]\\
+    &\leq 3 \sum_{i=1}^\infty 2^{-2i+2} \p_{\rx,\ry}[(\rx,\ry)\in R_i]\\
+    &=12\sum_{i=1}^\infty 2^{-2i} \p_{\rx,\ry}[(\rx,\ry)\in R_i]
+\end{align*}
+
+Suppose for any integer $i\geq 1$, $\p_{\rx,\ry}[(\rx,\ry) \in R_i] \leq C_1 \cdot \frac{d_\gamma i^2 2^i}{n}$, where $C_1>e^2$ is a universal constant. Then,
+\begin{align*}
+    \e_{\rS_{1},\rS_{2},\rS_{3}\sim\cD^{n}}\left[\ls_{\cD}^{\gamma}(M)\right]
+    &\leq 12\sum_{i=1}^\infty 2^{-2i} \cdot C_1 \cdot \frac{d_\gamma i^2 2^i}{n}\\
+    &\leq \frac{12C_1 d_\gamma}{n} \sum_{i=1}^\infty \frac{i^2}{2^i}\\
+    &= \frac{72C_1 d_\gamma}{n},
+\end{align*}
+which would complete the proof. What remains is to prove that there exists a universal constant $C_1>e^2$ such that for any $i\geq1$,
+\[
+    \p_{\rx,\ry}[(\rx,\ry) \in R_i] \leq C_1 \cdot \frac{d_\gamma i^2 2^i}{n}.
+\]
+
+We prove this by contradiction. Suppose that there exists some $i$ such that
+$\p_{\rx,\ry}[(\rx,\ry) \in R_i] > C_1 \cdot \frac{d_\gamma i^2 2^i}{n}$. Now, let $\cD_{R_i}$ be the conditional distribution of $\cD$ over $R_i$. By the definition of $R_i$, we have
+\begin{equation}
+    \label{eq:Ri-lower-bound}
+    \e_{(\rx,\ry)\sim \cD_{R_i}}\big[\p_{\rS\sim \cD^{n}}[|\cA(\rS)(\rx)-\ry|>\gamma]\big]=\e_{(\rx,\ry)\sim \cD_{R_i}}[p_{\rx,\ry}] > 2^{-i}.
+\end{equation}
+
+On the other hand, exchanging the order of the expectation yields
+\begin{align*}
+    \e_{(\rx,\ry)\sim \cD_{R_i}}\big[\p_{\rS\sim \cD^{n}}[|\cA(\rS)(\rx)-\ry|>\gamma]\big]
+    = \e_{\rS\sim \cD^{n}}\big[\p_{(\rx,\ry)\sim \cD_{R_i}}[|\cA(\rS)(\rx)-\ry|>\gamma]\big]
+    = \e_{\rS\sim \cD^{n}}\big[\cL_{\cD_{R_i}}^\gamma(\cA(\rS))\big].
+\end{align*}
+
+Now we can apply \cref{lem:bound-subset}. What's more, using the fact that the function $x \mapsto \Ln^2(ex)/x$ is decreasing for $x > 0$ together with the bound
+$n\p_{\rx,\ry}[(\rx,\ry) \in R_i]/d_\gamma > C_1 i^2 2^i$, we obtain
+\begin{equation}
+\label{eq:Ri-upper-bound}
+    \e_\rS\left[ \mathcal{L}^\gamma_{\cD_{R_i}}(\cA(\rS))\right]
+    \leq
+    \frac{42 d_\gamma \Ln^2\big(en\p_{\rx,\ry}[(\rx,\ry) \in R_i]/d_\gamma\big)}
+    {n\p_{\rx,\ry}[(\rx,\ry) \in R_i]}
+    \leq
+    \frac{42 \Ln^2\big(C_1 e i^2 2^i\big)}
+    {C_1 i^2 2^i}.
+\end{equation}
+
+Combining the lower bound (\ref{eq:Ri-lower-bound}) and the upper bound (\ref{eq:Ri-upper-bound}), we obtain
+\[
+2^{-i}
+\leq
+\frac{42 \Ln^2\big(C_1 e i^2 2^i\big)}
+    {C_1 i^2 2^i}.
+\]
+ Multiplying by $ 2^{i} $ on both sides, using that $ \Ln(C_{1}ei^{2}2^{i})= \ln(C_{1}ei^{2}2^{i})=  \Ln(C_1 e i^2) + i \ln(2) $, as $ C_{1}\geq e^{2} $ and $ i\geq 1 $, and that for $ a,b>0 $ we have $ (a+b)^{2}\leq 2(a^{2}+b^{2}) $ we get
+  \[
+1
+\leq
+\frac{42 \big(\Ln(C_{1}ei^{2}2^{i})\big)^2 }{C_1 i^2}
+\leq
+84 \cdot \left( \frac{\Ln^2(C_1 e i^2)}{C_1 i^2} + \frac{\ln^{2}{(2)}}{C_1} \right).
+\]
+As $x \mapsto \Ln^2(ex)/x$ is decreasing for $x>0$ and $ C_{1}i^{2}\geq C_{1} $, we have
+\[
+1
+\leq
+84 \cdot \left( \frac{\Ln^2(C_1 e )}{C_1 } + \frac{\ln^{2}{(2)}}{C_1} \right),
+\]
+where the right-hand side is strictly less than $1$ for $C_{1}$ sufficiently large, yielding a contradiction.
+\end{proof}
+
+What remains is to prove \cref{lem:bound-subset}. To this end, we provide the following lemma which presents a tighter bound on the cutoff loss for a single interpolator compared to Theorem 1 of \cite{attias2023optimal}.
+
+\begin{restatable}{lemma}{lemERMBound}\label{lem:single-interpolator}
+
+Let $ \gamma \in(0,1) $.
+Let $ \cH $ be a hypothesis class with $ \gamma $-graph dimension $ d_{\gamma} $. Let $ \cD $ be a distribution over $ \cX\times[0,1] $ that is realizable by $ \cH $. Let $ \rS $ be a sample of size $ n $ drawn i.i.d. from $ \cD $. Then for any interpolator $ \cA $ and any $ 0<\delta<1 $ it holds with probability at least $ 1-\delta $ over $ \rS $ that
+\[
+ \ls_{\cD}^{\gamma}(\cA(\rS)) \leq 8\frac{d_{\gamma}\Ln^{2}{\left(2en/d_{\gamma} \right)}+\ln{\left(2/\delta \right)}}{n}.
+\]
+\end{restatable}
+
+We defer the proof of \cref{lem:single-interpolator} to \cref{{sec:Single-interpolator}} and now prove \cref{lem:bound-subset}. For convenience, we restate \cref{lem:bound-subset} here.
+
+\lemBoundSubset*
+
+\begin{proof}[Proof of \cref{lem:bound-subset}]
+
+First, consider the case $n\p_{\rx,\ry}[(\rx,\ry) \in R] \leq 4d_\gamma$. In this case, the claim follows immediately since
+$\mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) \leq 1$, and by the definition of $\Ln(\cdot)$,
+\[
+\frac{42 d_\gamma \Ln^2\big(en\p_{\rx,\ry}[(\rx,\ry) \in R]/d_\gamma\big)}{n\p_{\rx,\ry}[(\rx,\ry) \in R]}
+\geq \frac{168 d_\gamma }{n\p_{\rx,\ry}[(\rx,\ry) \in R]}
+> 1 .
+\]
+
+In the following, we assume that $n\p_{\rx,\ry}[(\rx,\ry) \in R] > 4d_\gamma$. For any $m \in \mathbb{N}$, define the event
+\[
+E_m = \big\{ |\{ i \in [n] : (\rx_i,\ry_i)\in R \}| = m \big\},
+\]
+where $(\rx_i,\ry_i)$ is the $i$-th point of $\rS$. And let
+\[
+E = \bigcup_{m \ge n\p_{\rx,\ry}[(\rx,\ry) \in R]/2} E_m .
+\]
+
+Define $X_i=\mathbb{I}\{(\rx_i,\ry_i)\in R\}$ for $i\in [n]$ and $X=\sum_i X_i$. Then $\e_\rS[X]=n\p_{\rx,\ry}[(\rx,\ry) \in R]$ and $\p_\rS[E]=\p[X\geq \e[X]/2]$. By a Chernoff bound, we obtain
+\[\p_{\rS}[\bar{E}] = \p_\rS[X < \e[X]/2]
+\leq \exp\left( -\frac{n\p_{\rx,\ry}[(\rx,\ry) \in R]}{8} \right)
+\leq \frac{8}{n\p_{\rx,\ry}[(\rx,\ry) \in R]},
+\]
+where the last inequality uses the fact that $e^{-x} \leq \frac{1}{x}$ for any $x > 0$. By the law of total probability,
+\begin{align}
+\label{eq:total_prob}
+\e_\rS\left[ \mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) \right]
+&=
+\sum_{m\geq n\p_{\rx,\ry}[(\rx,\ry) \in R]/2} \e_\rS\left[ \mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) \mid E_m \right]\cdot \p_{\rS}[E_m]
++ \e_\rS\left[ \mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) \mid \bar{E} \right] \cdot \p_{\rS}[\bar{E}] \notag\\
+&\leq
+\sum_{m\geq n\p_{\rx,\ry}[(\rx,\ry) \in R]/2} \e_\rS\left[ \mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) \mid E_m \right]\cdot \p_{\rS}[E_m]
++ \frac{8}{n\p_{\rx,\ry}[(\rx,\ry) \in R]} .
+\end{align}
+
+By the above, it suffices to show that for any $m \ge n\p_{\rx,\ry}[(\rx,\ry) \in R]/2$,
+\begin{equation}
+\label{eq:bound_E_m}
+\e_\rS\left[ \mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) \mid E_m \right]
+\le
+\frac{34 d_\gamma \Ln^2\big(en\p_{\rx,\ry}[(\rx,\ry) \in R]/d_\gamma\big)}
+{n\p_{\rx,\ry}[(\rx,\ry) \in R]}.
+\end{equation}
+We now prove Inequality (\ref{eq:bound_E_m}). By the non-negativity of $\mathcal{L}^\gamma_{\cD_R}(\cA(\rS))$,
+\begin{align}
+\label{eq:bound_E_m_integral}
+\e_\rS\left[ \mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) \mid E_m \right]
+&= \int_0^{\infty}
+\p_\rS\left[ \mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) > x \mid E_m \right] dx \notag
+\\
+&\le
+\frac{16d_\gamma \Ln^2(em/d_\gamma)}{m}
++ \int_{16d_\gamma \Ln^2(em/d_\gamma)/m}^{1}
+\p_\rS\left[ \mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) > x \mid E_m \right] dx .
+\end{align}
+
+Conditioned on $E_m$, if we consider only these $m$ samples, $\cA(\rS)$ can be viewed as the returned hypothesis of an interpolator trained on $m$ i.i.d. samples from $\cD_R$. Thus, we can apply \cref{lem:single-interpolator} to control its error with respect to $\cD_R$.
+For simplicity, we use the following weaker bound: with probability at least $1-\delta$,
+\[
+\ls_{\cD_R}^{\gamma}(\cA(\rS))
+\leq
+16\max\bigg\{ \frac{d_{\gamma}\Ln^{2}{\left(2em/d_{\gamma} \right)}}{m}, \frac{\Ln{\left(2/\delta \right)}}{m} \bigg\}.
+\]
+
+For any $x \geq 16d_\gamma \Ln^2(2em/d_\gamma)/m$, setting $\delta(x) = 2e^{-mx/16}$, we have $\ln(2/\delta(x))=mx/16\geq 2$,
+which implies that $\frac{16\Ln(2/\delta(x))}{m}=\frac{16\ln(2/\delta(x))}{m}=x$, and thus
+\begin{align*}
+\p_\rS\left[
+\cL^\gamma_{\cD_R}(\cA(\rS)) > x \mid E_m
+\right]
+&=
+\p_\rS\left[
+\cL^\gamma_{\cD_R}(\cA(\rS)) >
+\frac{16\Ln(2/\delta(x))}{m}
+\mid E_m
+\right] \\
+&=
+\p_\rS\left[
+\cL^\gamma_{\cD_R}(\cA(\rS)) >
+16\max\bigg\{ \frac{d_{\gamma}\Ln^{2}{\left(2em/d_{\gamma} \right)}}{m}, \frac{\Ln{\left(2/\delta(x) \right)}}{m} \bigg\}
+\mid E_m
+\right]
+\end{align*}
+where the last equality uses our choice of $x$. This is bounded by the weaker error bound stated above, and hence the probability is at most $\delta(x)$. Therefore,
+\begin{align*}
+\int_{16d_\gamma \Ln^2(2em/d_\gamma)/m}^{1}
+\p_\rS\left[
+\cL^\gamma_{\cD_R}(\cA(\rS)) > x \mid E_m
+\right] dx
+&\leq
+\int_{16d_\gamma \Ln^2(em/d_\gamma)/m}^{1}
+\delta(x) dx
+\\
+&=
+\int_{16d_\gamma \Ln^2(2em/d_\gamma)/m}^{1}
+2e^{-mx/16} dx
+\\
+&\le
+\frac{32 e^{-d_\gamma \Ln^2(2em/d_\gamma)}}{m}
+\\
+&\le
+\frac{d_\gamma \Ln^2(2em/d_\gamma)}{m}.
+\end{align*}
+Here, the last inequality uses the fact that $d_\gamma \Ln^2(2em/d_\gamma) \ge 4$. Substituting this into Inequality (\ref{eq:bound_E_m_integral}) and using that the function
+$x \mapsto \Ln^2(ex)/x$ is decreasing for $x > 0$, together with $m \ge n\p_{\rx,\ry}[(\rx,\ry) \in R]/2 >0$, we conclude that
+\[
+\e_\rS\left[ \mathcal{L}^\gamma_{\cD_R}(\cA(\rS)) \mid E_m \right]
+\le
+\frac{17 d_\gamma \Ln^2(2em/d_\gamma)}{m}
+<
+\frac{34 d_\gamma \Ln^2\big(en\p_{\rx,\ry}[(\rx,\ry) \in R]/d_\gamma\big)}
+{n\p_{\rx,\ry}[(\rx,\ry) \in R]},
+\]
+as claimed.
+
+\end{proof}

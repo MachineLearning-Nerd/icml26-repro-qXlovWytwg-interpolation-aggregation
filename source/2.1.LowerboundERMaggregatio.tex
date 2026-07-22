@@ -1,0 +1,62 @@
+\subsection{Proof of \cref{thm:LowerboundERMaggregation}}\label{sec:lowerboundermaggregation}
+
+In this section we present the proof of \cref{thm:LowerboundERMaggregation2} which contains both a constant probability lower bound and an expectation lower bound, where the statement in \cref{thm:LowerboundERMaggregation} follows from the latter. We now state \cref{thm:LowerboundERMaggregation2} and then give its proof.
+
+
+\begin{restatable}{theorem}{thmLowerboundERMaggregation}\label{thm:LowerboundERMaggregation2}
+For any hypothesis class $\cH \subseteq [0,1]^{\cX}$ with $\gamma$-graph dimension $d_{\gamma} \geq 2$ and any $0 < \eps < 1/4$, there exist an interpolator $\cA$ and a realizable distribution $\cD$ such that the following holds.
+Let $\cA'$ be any interpolator-based aggregation algorithm using $\cA$ and a proper aggregation rule, and let $\rS \sim \cD^n$ with $n \leq d_{\gamma}/(32\eps)$. Then, with probability at least $1/2$ over $\rS$,
+\begin{align}
+    \ls_{\cD}^{\gamma}(\cA'(\rS)) > 2\eps,\label{eq:LowerboundERMaggregatio1}
+\end{align}
+and moreover,
+\begin{align}
+    \e_{\rS \sim \cD^n}\bigl[\ls_{\cD}^{\gamma}(\cA'(\rS))\bigr] > \eps.\label{eq:LowerboundERMaggregatio2}
+\end{align}
+The distributions $\cD$ witnessing \cref{eq:LowerboundERMaggregatio1} and \cref{eq:LowerboundERMaggregatio2} may differ.
+\end{restatable}
+
+\begin{proof}[Proof of \cref{thm:LowerboundERMaggregation2}:]
+Since $ \cH$ has $ \gamma $-graph dimension $ d $, we know that there exists a set of size $ d $ that is $ \gamma $-graph shattered by $ \cH $. Let  $\cX_{d} = \{x_{1},\ldots,x_{d}\} $, denote such a $ \gamma $-graph shattered set of size $ d $  and let $ h $ be a hypothesis witnessing the graph shattering.
+We now construct the hard distribution $ \cD $ as follows: let $ \cD(x_{1},h(x_{1}))=1-4\eps $ and $ \cD(x_{i},h(x_{i}))=\frac{4\eps}{d-1} $ for $ i=2,\ldots,d $.
+We notice this distribution is realizable by $ h\in \cH $.
+We next construct a worst-case interpolator $ \cA $ for aggregation.
+Let $ \cA $ be any interpolator algorithm that, given a training sequence $ S $ consisting of examples from $ \left\{  (x_{1},h(x_{1})),\ldots,(x_{d},h(x_{d}))\right\}  $, besides being an interpolator (see \cref{def:ERM_algorithm}) - returns a hypothesis $ \cA(S) \in \cH$ that is consistent with $ S $, satisfies the following: for any $ i\in \{1,\ldots,d\} $, if $ (x_{i},h(x_{i}))\notin S $, then $ |\cA(S)(x_{i})-h(x_{i})|>\gamma $. Since a hypothesis $ h'\in \cH $ with this property exists by $ \cH $ $ \gamma $-graph shattering $ \cX_{d} $ with $ h $ as witness, an interpolator with this property exists.
+
+
+We are now ready to prove the theorem.
+Let $ \rS=((\rs_{1},h(\rs_{1})),\ldots,(\rs_{n},h(\rs_{n})) )$ be a training sequence of size $ n\leq d/(32\eps) $ with the examples being sampled i.i.d from $ \cD $.
+Let $ h_{1},\ldots, h_{m} $ be the hypotheses produced by $ \cA' $ when calling $ \cA $ with sub-training sequences $ \rS_{1},\ldots, \rS_{m} $.
+
+Consider the random variable $ \rX $ which counts the number of times points in $ \{x_2,\ldots,x_d\} $ appear in $ \rS $, i.e., $ \rX=\sum_{j=1}^{n}\ind\left\{  \rs_{j}\in \left\{  x_2 , \ldots, x_d \right\} \right\}  $.
+We have that
+    \begin{align*}
+        \e[\rX]=\sum_{j=1}^{n}\p\left[  \rs_{j}\in \left\{  x_{2} , \ldots, x_{d} \right\}  \right]=n(d-1)\frac{4\eps}{d-1} = 4n\eps \leq 4d/32= d/8,
+    \end{align*}
+    where the inequality follows from the assumption that $ n\leq d/(32\eps) $.
+    By Markov's inequality, we then have that
+    \begin{align*}
+        \p\left[  \rX\geq d/4 \right]\leq\frac{\e[\rX]}{d/4} \leq \frac{d/8}{d/4} = \frac{1}{2}.
+    \end{align*}
+    Let $ E $ be the event that $ \rX < d/4 $. By the above, $ \p[E]\geq 1/2 $.
+    Now consider any realization $ S $ of $ \rS $ where the event $ E $ holds. Let $I_{S} = \{i \in \{2, \dots, d\} : x_i \in S\}$ be the indices of points observed in $S$. Let $I_{bad} = \{2, \dots, d\} \setminus I_S$ be the indices of the unobserved points.
+    Under event $ E $, the number of observed points from $\{x_2, \dots, x_d\}$ is less than $d/4$, i.e., $|I_S| < d/4$, so $|I_{bad}| > (d-1) - d/4$.
+
+    Furthermore, by the definition of an Itnerpolator-Based aggregation algorithm (see \cref{def:ERMaggregation_algorithm}) $ \cA' $, each sub-training sequence $ S_{j} $,  generated from  $ S $ contains only points from $ S $. Therefore, for any $ i\in I_{bad} $, the point $ x_{i} $ is not in any $ S_{j} $.
+    This implies, by the definition of $ \cA $, that for each $ j\in [k] $, and for all $ i\in I_{bad} $,   $ |h_{j}(x_i)-h(x_i)|>\gamma $.
+    Since the aggregation rule $ r $ is proper, for any $x$, $\cA'(\rS)(x)=r(h_1(x), \dots, h_m(x),x) \in \{h_1(x), \dots, h_m(x)\}$.
+    Therefore, for all $ i \in I_{bad} $, we have $ |\cA'(\rS)(x_i)-h(x_i)|>\gamma $.
+
+    So we conclude that the aggregation algorithm fails on the set $ \{x_{i}: i\in I_{bad}\} $.
+    By the definition of the distribution $ \cD $, the loss of $ \cA'(\rS) $ is then lower bounded as:
+    \begin{align*}
+        \ls_{\cD}^{\gamma}(\cA'(\rS))=\p_{(x,y)\sim \cD}\left[  |\cA'(\rS)(x)-y|>\gamma \right]\geq 4 \eps \frac{|I_{bad}|}{d-1}> 4\eps \left( 1 - \frac{d}{4(d-1)} \right) \geq 2\eps,
+    \end{align*}
+    where the strict inequality follows from $ |I_{bad}|>d-1-d/4 $ and the last inequality follows from $ d\geq 2 $.
+    Since $ E $ happens with probability at least $ 1/2 $  and implies the above lower bound on the error the above gives that \cref{eq:LowerboundERMaggregatio1} holds with probability $ 1/2 $ as claimed. Furthermore we by the above that
+    \begin{align*}
+        \e_{\rS\sim \cD^{n}}[\ls_{\cD}^{\gamma}(\cA'(\rS))]\geq \p_{\rS\sim \cD^{n}}[E]\cdot \e_{\rS\sim \cD^{n}}[\ls_{\cD}^{\gamma}(\cA'(\rS))|E]> \frac{1}{2}2\eps= \eps,
+    \end{align*}
+    implying \cref{eq:LowerboundERMaggregatio2} completing the proof.
+
+\end{proof}

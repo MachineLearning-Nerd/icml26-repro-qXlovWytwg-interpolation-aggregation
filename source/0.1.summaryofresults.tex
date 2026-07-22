@@ -1,0 +1,237 @@
+\section{Summary of Results}\label{sec:summaryofresults}
+In this section, we summarize our main results on aggregation of (interpolating) predictors under the cutoff loss in the realizable regression setting. Before stating our first result, we define the $\gamma$-graph dimension, a complexity measure introduced by \cite{attias2023optimal}. As we will see, it governs learnability for the aggregation methods we consider.
+\begin{restatable}[$ \gamma $-graph shattering]{definition}{defgraphshattering}
+\label{def:graphshattering}
+A sequence $ (x_{1},\ldots,x_{d}) \in \cX^{d} $ is \emph{$\gamma$-graph shattered} by a hypothesis class $ \cH \subseteq [0,1]^{\cX} $ with witness $ h\in \cH $ if for any $ b \in \{0,1\}^{d} $ there exists a hypothesis $ h_{b} \in \cH $ such that:
+\begin{itemize}
+    \item for all $ i \in [d] $ with $ b_{i} = 0 $: $ h_{b}(x_{i}) = h(x_{i}) $, and
+    \item for all $ i \in [d] $ with $ b_{i} = 1 $: $ |h_{b}(x_{i}) - h(x_{i})| > \gamma $.
+\end{itemize}
+\end{restatable}
+\begin{restatable}[$ \gamma $-graph dimension]{definition}{defgraphdimension}
+\label{def:graphdimension}
+The \emph{$\gamma$-graph dimension} of a hypothesis class $ \cH \subseteq [0,1]^{\cX} $, denoted $ d_{\gamma} $, is the largest integer $ d $ such that there exists a sequence $ (x_{1},\ldots,x_{d}) \in \cX^{d} $ that is $\gamma$-graph shattered by $ \cH $ with some witness $ h\in \cH $ .
+\end{restatable}
+In words, the $\gamma$-graph dimension is the largest number of points on which the class can realize all patterns of either matching the witness or being $\gamma$-far from it.
+
+With the $\gamma$-graph dimension defined, we begin by examining the natural approach of aggregating interpolators via proper aggregation rules. Concretely, we study algorithms that partition a training sequence into subsequences, apply an interpolator to each part, and combine the resulting hypotheses via a proper aggregation rule, i.e., a rule that always outputs one of its inputs.
+Formally that is,
+\begin{restatable}[Interpolator-Based Aggregation Algorithm]{definition}{defERMaggregationalgorithm}
+\label{def:ERMaggregation_algorithm}
+An \emph{interpolator-based aggregation algorithm} $\cA'$ is a mapping that takes as input an interpolator $\cA$ (see \cref{def:ERM_algorithm}) and a training sequence $S$ to produce a predictor, i.e., $\cA' \colon ((\cX \times [0,1])^* \to [0,1]^{\cX}) \times (\cX \times [0,1])^* \to [0,1]^{\cX}$.
+Specifically, given $S$ and $\cA$, the algorithm $\cA'(S, \cA)$ proceeds as follows:
+\begin{enumerate}
+    \item Construct sub-training sequences $S_1, \ldots, S_m$ from $S$, where $m$ may depend on $S$ and each $(x,y) \in S_j$ satisfies $(x,y) \in S$. The sub-sequences need not be disjoint.
+    \item Apply $\cA$ to each sub-sequence to obtain hypotheses $h_1, \ldots, h_m$.
+    \item Return the predictor $x \mapsto r(h_1(x), \ldots, h_m(x),x)$, where $r \colon [0,1]^*\times \cX \to [0,1]$ is an aggregation rule.
+\end{enumerate}
+When $\cA$ is clear from context, we write $\cA'(S) = \cA'(S, \cA)$.
+\end{restatable}
+\begin{restatable}[Proper Aggregation Rule]{definition}{defProperAggregation}
+\label{def:Proper_aggregation}
+An aggregation rule $r \colon [0,1]^*\times \cX \to [0,1]$ is \emph{proper} if for every sequence $z_1, \ldots, z_m \in [0,1]$ and every $ x\in \cX $ , we have $r(z_1, \ldots, z_m, x) \in \{z_1, \ldots, z_m\}$.
+\end{restatable}
+Examples of proper aggregation rules include selecting the minimum, maximum, or any other order statistic. In particular, the median is proper when $m$ is odd.
+
+Our first main result shows that any interpolator-based aggregation algorithm using a proper aggregation rule has worst-case sample complexity (worst case over choices of the interpolator and the realizable distribution) governed by the $\gamma$-graph dimension of the hypothesis class.
+
+\begin{restatable}{theorem}{thmLowerboundERMaggregation}\label{thm:LowerboundERMaggregation}
+For any hypothesis class $\cH \subseteq [0,1]^{\cX}$ with $\gamma$-graph dimension $d_{\gamma} \geq 2$ and any $0 < \eps < 1/4$, there exist an interpolator $\cA$ and a realizable distribution $\cD$ such that the following holds.
+Let $\cA'$ be any interpolator-based aggregation algorithm using $\cA$ and a proper aggregation rule, and let $\rS \sim \cD^n$ with $n \leq d_{\gamma}/(32\eps)$. Then,
+\begin{align}
+    \e_{\rS \sim \cD^n}[\ls_{\cD}^{\gamma}(\cA'(\rS))] > \eps.
+\end{align}
+\end{restatable}
+\cref{thm:LowerboundERMaggregation} establishes that no interpolator-based aggregation algorithm using a proper aggregation rule can achieve sample complexity better than $\Omega(d_{\gamma}/\eps)$ in the worst case, where $d_{\gamma}$ is the $\gamma$-graph dimension of the hypothesis class. We remark that the interpolator-based aggregation algorithm is allowed to aggregate any number of hypotheses. This strengthens Theorem~1 of \cite{attias2023optimal}, which established a similar lower bound for a single interpolator (i.e., without aggregation).
+
+Proper aggregation of interpolators has also been studied in the realizable multiclass classification setting by \cite{AsilisHV25multiproper}. Their Theorem~10 roughly shows that for a \emph{specific} family of multiclass hypothesis classes with graph dimension $d$, any proper aggregation of an interpolator has worst-case sample complexity at least $\Omega(d/\eps)$. Our result is stronger in that it applies to arbitrary hypothesis classes in the regression setting.
+
+We now provide a short overview of the proof of \cref{thm:LowerboundERMaggregation}, with the full proof given in \cref{sec:lowerboundermaggregation}.
+
+\paragraph{Proof overview \cref{thm:LowerboundERMaggregation}:}
+The proof constructs a hard distribution $\cD$ concentrated on a $\gamma$-graph-shattered set of size $d_{\gamma}$ with witness $h$, with one point having mass $1-\Theta(\eps)$ and the remaining points each having mass $\Theta(\eps/(d_{\gamma}-1))$; all points are labeled by $h$. A worst-case interpolator $\cA$ is defined such that on a training sequence $S$, $\cA$ returns a hypothesis from $\cH$ that is $\gamma$-far from $h$ on all points not present in the training sequence $S$. This is possible because the point set is $\gamma$-graph shattered.
+
+For a training sequence of size $n \leq d_{\gamma}/(32\eps)$, we bound the number of low-probability points observed in $\rS$. Using Markov's inequality, we show that with constant probability, $\Theta(d_{\gamma})$ such points are missing from $\rS$. Since each subsequence $S_i$ contains only points from $\rS$, the same points are also missing from each $S_i$, implying, by construction of the interpolator $ \cA $, that each corresponding hypothesis $h_i$ is $\gamma$-far from $h$ on those points. Because the aggregation rule is proper, the final predictor must agree with one of the hypotheses produced by $\cA$ and therefore is also $\gamma$-far from $h$ on the $ d_{\gamma} $  missing points, yielding loss $\Theta(d_{\gamma})\cdot\Theta(\eps/(d_{\gamma}-1))=\Theta(\eps)$, establishing \cref{thm:LowerboundERMaggregation}.
+
+The distribution construction, with $1-\Theta(\eps)$ mass on one point and the remaining spread over the shattered set, is standard in learning theory and dates back to \cite{EhrenfeuchtHKV89} and is also used in \cite{attias2023optimal}. The key novelty lies in observing that when aggregated via a proper aggregation rule, the interpolator can be chosen in a worst-case manner so that errors align, even without knowing in advance which points will be missing from the data. The size of the resulting error region is controlled by the $\gamma$-graph dimension, showing that the lower bound scales with this complexity measure.
+
+In the above lower bound, the aggregation rule is required to be proper, which is also a key property for the proof, as it ensures that the final predictor's errors align with those of the individual hypotheses. This raises the question of whether "improper" aggregation rules can circumvent this lower bound.
+
+To address this question, we consider a natural relaxation: \emph{interpolating} aggregation rules, which output a value within the range of the input predictions rather than exactly one of them. We also generalize from interpolator-based aggregation algorithms to \emph{finite aggregation algorithms}, which select a finite number of hypotheses from the hypothesis class (not necessarily interpolators) and combine them using an aggregation rule. Formally that is:
+\begin{restatable}[Finite Aggregation Algorithm]{definition}{deffinitemapalgorithm}
+\label{def:finite_aggregation_algorithm}
+Let $ \cH \subseteq [0,1]^{\cX} $ be a hypothesis class. A \emph{finite aggregation algorithm} $ \cA': (\cX\times[0,1])^{*} \mapsto [0,1]^{\cX} $ for $ \cH $  is defined as follows: Given a training sequence $ S $, of size $ n \in\mathbb{N}$ it selects at most $ m\leq m(n)< \infty $ hypotheses $ h_1,\ldots,h_m $ from a hypothesis class $ \cH $, and combines them with an aggregation rule $ r: [0,1]^{*}\times \cX\rightarrow [0,1] $ and returns $x \mapsto r(h_1(x),\ldots,h_m(x),x) $.
+\end{restatable}
+\begin{restatable}[Interpolating Aggregation Rule]{definition}{definterpolatingaggregation}
+\label{def:interpolating_aggregation}
+An aggregation rule $ r: [0,1]^{*}\times \cX\rightarrow [0,1] $ is called \emph{interpolating} if for any sequence $ z_1,\ldots,z_m\in [0,1] $ and any $ x\in \cX $, it satisfies $ r(z_1,\ldots,z_m,x)\in [\min_i z_i,\max_i z_i] $.
+\end{restatable}
+Interpolating aggregation rules capture a broad variety of ways to aggregate outputs, including natural choices such as the mean, the median, or any convex combination of the inputs. We note that every proper aggregation rule is interpolating, but the converse need not hold.
+
+Furthermore, every interpolator-based aggregation algorithm (\cref{def:ERMaggregation_algorithm}), which always combines a finite number of hypotheses, is a finite aggregation algorithm, since the hypotheses $ h_1, \ldots, h_m $ produced by applying an interpolator to subsequences of the training data are elements of $ \cH $. Thus, finite aggregation algorithms strictly generalize interpolator-based aggregation algorithms.
+
+Perhaps surprisingly, our next result shows that even this more flexible class of algorithms cannot escape the $\gamma$-graph dimension lower bound. Specifically, there exist hypothesis classes for which any finite aggregation algorithm using an interpolating aggregation rule still requires sample complexity governed by the $\gamma$-graph dimension.
+\begin{restatable}{theorem}{LowerboundfiniteaggTheorem}\label{thm:Lowerboundfiniteagg}
+    For any $ \gamma\in(0,1) $ and $ d_{\gamma}\geq 2 $, there exists a hypothesis class $ \cH\subseteq [0,1]^{\cX} $ with $ \gamma $-graph dimension $ d_{\gamma} $ and $ \gamma $-OIG-dimension at most $ 3 $, such that for any finite aggregation algorithm $ \cA' $ using an interpolating aggregation rule $ r $ and any $ 0<\eps<1/32 $, there exists a realizable distribution $ \cD $ over $ \cX\times[0,1] $ such that when $ \cA' $ is given a training sequence $ \rS\sim \cD^{n} $ of size $ n\leq d_{\gamma}/(\cplacelowerintersamplecomplexity\eps) $,
+    \begin{align}
+        \e_{\rS\sim \cD^{n}}[\ls_{\cD}^{\gamma}(\cA'(\rS))] >  \eps.
+    \end{align}
+  \end{restatable}
+\cref{thm:Lowerboundfiniteagg} shows that even when allowing for improper aggregation rules and finite aggregation algorithms, there exist hypothesis classes for which the sample complexity is still lower bounded by $\Omega(d_{\gamma}/\eps)$, so the sample complexity is governed by the $\gamma$-graph dimension. Thus, the lower bound of \cref{thm:LowerboundERMaggregation} extends beyond interpolator-based aggregation with proper rules to a significantly broader class of algorithms. However, unlike \cref{thm:LowerboundERMaggregation}, this lower bound does not hold for all hypothesis classes.
+
+The hypothesis classes constructed in \cref{thm:Lowerboundfiniteagg} have low $\gamma$-OIG dimension (at most $3$), which by Theorem 2 of \cite{attias2023optimal} implies that the hypothesis class is learnable with sample complexity $\tilde{O}(1/\eps)$ using an algorithm that is not a finite aggregation algorithm. Since \cref{thm:Lowerboundfiniteagg} holds for any $d_{\gamma} \in \mathbb{N}$, this separates the sample complexity of finite aggregation algorithms with interpolating aggregation rules from that of general learning algorithms in terms of the $\gamma$-graph dimension.
+
+To be able to provide the proof overview of \cref{thm:Lowerboundfiniteagg}, we will now define the $\gamma$-OIG dimension, first introduced by \cite{attias2023optimal}. The definition of the $ \gamma $-OIG dimension is clearly motivated by the out-degree of the one-inclusion graph governing the number of errors the one-inclusion graph algorithm makes.
+\begin{restatable}[$\gamma $-OIG dimension]{definition}{defOIGdimension}
+\label{def:OIGdimension}
+Let $ \cH \subseteq [0,1]^{\cX} $ be a hypothesis class and let $ S = \{x_1, \ldots, x_n\} \subseteq \cX $ be a finite set. The \emph{one-inclusion graph} induced by $ S $ and $ \cH $ is the hypergraph with vertex set $ V_{n} = \cH|_S = \{(h(x_1), \ldots, h(x_n)) : h \in \cH\} $ and hyperedge set $ E_{n} $ where a hyperedge $ (f, i) $ contains $ v \in V $ if $ v(x_j) = f(x_j) $ for all $ j \in [n] \setminus \{i\} $.
+
+The \emph{$\gamma$-OIG dimension} of $ \cH $ is the largest integer $ k $ such that there exists a finite set $ S \subseteq \cX ^{k} $ with $ |S| = k $, such that there exists a finite subgraph $ (V,E) $  of the one-inclusion graph $ (V_{n},E_{n}) $  induced by $ S $, for which any orientation $ \sigma: E_{n}\mapsto V_{n} $,  has out-degree $ \max_{v\in V} |\{i\in[n]:|\sigma(e_{v,i})-v_{i}| > \gamma\}| $  strictly more than  $ n/3 $.
+\end{restatable}
+We now provide a brief overview of the proof of \cref{thm:Lowerboundfiniteagg}, with the full proof given in \cref{sec:Lowerboundfiniteagg}.
+
+\paragraph{Proof overview \cref{thm:Lowerboundfiniteagg}:}
+The proof constructs a hypothesis class $\cH$ with $\gamma$-graph dimension $d_{\gamma}$ and $\gamma$-OIG dimension at most $3$. The hypothesis class consists of hypotheses on the natural numbers, indexed by sets $A \subset \mathbb{N}$ with $|A| = d_{\gamma}$: each hypothesis $h_A$ satisfies $h_A(x) = 0$ if $x \in A$ and $h_A(x) = \gamma_A \in (\gamma, 1]$ otherwise, where $\gamma_A$ is a unique value associated with each hypothesis.
+
+To see that the $\gamma$-graph dimension is exactly $d_{\gamma}$, observe first that any set $A$ of size $d_{\gamma}$ can be $\gamma$-graph shattered by taking $ h_{A} $ as the witness hypothesis (all zeros on $ A $) and including or excluding points from $A$ when shattering the set $ A $. Conversely, for any set of size $d_{\gamma}+1$, any witness hypothesis $h_A$ must output its unique value $\gamma_A$ on at least one point, call it $ x' $ . This uniqueness prevents the existence of a hypothesis $ h' $ that agrees with $h_A$ on the point $ x' $  while being $\gamma$-far on another point, as the former condition $ \gamma_{A}=h_A(x')=h'(x') $ implies $ h'=h_A $ by uniqueness of $ \gamma_{A} $.
+
+To bound the $\gamma$-OIG dimension, we analyze the structure of edges in the OIG graph. Since a hypothesis in an edge $(f,i)$ must agree with $f$ outside coordinate $i$, we have: a hypothesis with more than two non-zero values appears only in singleton edges, giving it out-degree zero; a hypothesis with one non-zero value appears in at most one non-singleton edge, giving it out-degree at most one. The only hypothesis that could appear in many non-singleton edges is the all-zeros hypothesis. However, by orienting each edge toward the hypothesis with the smallest value in the direction of the edge, the all-zeros hypothesis has out-degree zero. This implies the $\gamma$-OIG dimension is at most $3$.
+
+To construct the hard distribution $\cD$, we draw a random vector $\rA=(\rA_1,\ldots,\rA_{d_{\gamma}})$ by setting $\rA_1=1$ and sampling the remaining $d_{\gamma}-1$ entries without replacement from $\{2,\ldots,k_u\}$, where $k_u$ is chosen sufficiently large. For each realization of $\rA$, the distribution $\cD_{\rA}$ assigns mass $1-\Theta(\eps)$ to $\rA_1$ and mass $\Theta(\eps/(d_{\gamma}-1))$ to each of $\rA_2,\ldots,\rA_{d_{\gamma}}$, with all labels equal to $0$; this distribution is realizable by $h_{\{\rA\}}$. We use the following equivalent way to generate a sample from $\cD_{\rA}$: draw an index $\rt\in[d_{\gamma}]$, with $\rt=1$ having probability $1-\Theta(\eps)$ and every other index having probability $\Theta(\eps/(d_{\gamma}-1))$, and output $(\rA_{\rt},0)$. Thus an $n$-sample can be written as $\rS(\rA|\vec{\rt})=((\rA_{\rt_1},0),\ldots,(\rA_{\rt_n},0))$, where the index sequence $\vec{\rt}=(\rt_1,\ldots,\rt_n)$ is drawn independently of $\rA$. In this view, conditioning on the sample reveals only the entries of $\rA$ indexed by $\{\vec{\rt}\}$; the unrevealed entries of $\rA$ remain random over the unused part of $\{2,\ldots,k_u\}$. This separation between the randomness of $\rA$ and the randomness of the sampled indices is what lets us analyze the missing points from $\rA$ and the predictions of the finite aggregation algorithm $\cA'$ on them. We use the same coupling between a random support vector and an independent sequence of sampled indices in the proof sketches of \cref{thm:notlearnablefiniteagglargerror} and \cref{thm:Lowerboundproperlearner}.
+
+More formally, by Markov's inequality, with constant probability, $\Theta(d_{\gamma})$ points from $\rA \setminus \{1\}$ are missing from the training sequence $\rS$. Since $k_u$ is chosen sufficiently large, conditioned on $\rS$, these missing points are effectively distributed uniformly at random over $\{2, \ldots, k_u\}$. Now, since $\cA'$ selects at most $\max_{n \leq d_{\gamma}/(128\eps)} m(n)$ hypotheses and each hypothesis outputs $0$ on only $d_{\gamma}$ points, there are at most $d_{\gamma} \cdot \max_{n \leq d_{\gamma}/(128\eps)} m(n)$ points where any selected hypothesis outputs $0$. On all other points, every selected hypothesis outputs a value strictly larger than $\gamma$, and by the interpolating property of $r$, so does the final predictor.
+
+By choosing $k_u$ sufficiently large relative to $d_{\gamma} \cdot \max_{n \leq d_{\gamma}/(128\eps)} m(n)$, we ensure that with constant probability, almost all of the $\Theta(d_{\gamma})$ missing points from $\rA$ are misclassified by the final predictor. This yields a loss of at least $\Theta(d_{\gamma}) \cdot \Theta(\eps/(d_{\gamma}-1)) = \Theta(\eps)$.
+
+The hypothesis set construction is inspired by the first Cantor Class construction in \cite{DanielySBS11,DanielyS14}, used to show lower bounds for proper learners in the multiclass setting. However, our construction differs in that the hypotheses ``share'' the same input space and what corresponds to the zeros in our setting is a unique value in theirs. The latter distinction is key: it allows us to establish lower bounds not just for proper learners (which output a single hypothesis in $ \cH $), but for the much larger family of finite aggregation algorithms using interpolating aggregation rules.
+
+\cref{thm:Lowerboundfiniteagg} shows that for any $\gamma$-graph dimension $d_{\gamma}$, there exist hypothesis classes with $\gamma$-OIG dimension at most $3$ for which finite aggregation algorithms with interpolating aggregation rules require sample complexity $\Omega(d_{\gamma}/\eps)$. This creates an arbitrarily large gap between the sample complexity of such algorithms and that of general improper learning algorithms, which can achieve sample complexity $\tilde{O}(1/\eps)$ for these classes.
+
+\cref{thm:Lowerboundfiniteagg} shows how the sample complexity of finite aggregation algorithms with interpolating aggregation rule scales with the $ \gamma $-graph dimension when finite. This raises the question: what happens as the $\gamma$-graph dimension grows to infinity while the $\gamma$-OIG dimension remains constant? Can finite aggregation algorithms at least achieve some non-trivial loss bound, even if suboptimal?
+
+Our next result answers this question in the negative. We show that there exists a hypothesis class with $\gamma$-OIG dimension $3$ for which any finite aggregation algorithm with an interpolating aggregation rule cannot achieve cutoff loss better than $1-\eps$, regardless of the sample size. In other words, for such hypothesis classes, finite aggregation algorithms with interpolating aggregation rules fail to achieve even non-trivial expected cutoff loss.
+\begin{restatable}{theorem}{notlearnablefiniteagglargerror}\label{thm:notlearnablefiniteagglargerror}
+    For any $ 0<\gamma<1 $ and $ 0< \eps <1$, there exists a hypothesis class $ \cH $ with $ \gamma $-OIG dimension $ 3 $ such that for any finite aggregation learning algorithm $ \cA' $ with an interpolating aggregation rule and any $ n'\in\mathbb{N} $, there exists a realizable distribution $ \cD $ such that if $ \cA' $ receives $ n\leq n' $ i.i.d.\ samples $\rS\sim\cD^{n}$, it holds that
+    \begin{align}
+        \e_{\rS\sim\cD^{n}}[\ls^{\gamma}_{\cD}(\cA'(\rS))] \geq 1-\eps.
+    \end{align}
+  \end{restatable}
+\cref{thm:notlearnablefiniteagglargerror} establishes that there exist hypothesis classes with constant $\gamma$-OIG dimension, and hence learnable with $\tilde{O}(1/\eps)$ samples by the algorithm of Theorem 2 in \cite{attias2023optimal}, for which any finite aggregation algorithm with an interpolating aggregation rule fails to achieve non-trivial expected cutoff loss, regardless of sample size. Furthermore for $ \eps=o(\gamma) $ this is strictly worse than random guessing (choose a random point in $ \{2i\gamma\}_{i=1}^{1/(2\gamma)} $) which is $ 1-\Theta(\gamma) $. This demonstrates a fundamental limitation of such algorithms: to achieve even \emph{non trivial} performance on these classes, learning algorithms must either aggregate an infinite number of hypotheses or employ non-interpolating aggregation rules.
+
+Results of a similar flavor have been established in the realizable multiclass classification setting by \cite{AsilisHV25multiproper}. Their Theorem~13 uses a construction inspired by the first Cantor class of \cite{DanielySBS11,DanielyS14}. Our proof technique is inspired by theirs but differs in two ways: it is adapted to the regression setting with cutoff loss, and it applies to interpolating (rather than proper) aggregation rules. We note that interpolating aggregation rules are not well-defined in the multiclass setting, while they are natural in regression. Furthermore in their setting, since the label space is infinite, random guessing can yield arbitrarily low error, so their lower bound does not imply failure to achieve non-trivial error.
+
+We now provide a brief overview of the proof of \cref{thm:notlearnablefiniteagglargerror}, with the full proof given in \cref{sec:notlearnablefiniteagglargerror}.
+\paragraph{Proof overview \cref{thm:notlearnablefiniteagglargerror}:}
+We construct a hypothesis class $\cH$ with $\gamma$-OIG dimension $3$ over a ``split'' input space $\cX = \cup_{i\in\mathbb{N}}\{(k,x): k=i^2,  x\leq k \}$.
+For any $k=i^2$ with $i\in \mathbb{N}$ and each $A \subseteq [k]$ with $|A| = \sqrt{k}$, we define the hypothesis $h_{k,A}$ be $0$ on points $ (k,x) $  with $x\in A$ and a unique value $\gamma_{k,A} \in (\gamma, 1]$ elsewhere.
+We let the hypothesis class be $\cH = \bigcup_{i=1}^{\infty} \{h_{k,A} : k=i^2, A \subseteq [k], |A| = \sqrt{k}\}$.
+
+The $\gamma$-OIG dimension is at most $3$ by similar reasoning as in the proof of \cref{thm:Lowerboundfiniteagg}. Given any point set, each hypothesis with two or more non-zero values appears only in singleton edges, giving it out-degree zero. Each hypothesis with one non-zero value appears in at most one non-singleton edge, giving it out-degree at most one. The only hypothesis that could appear in many non-singleton edges is the all-zeros hypothesis. However, by orienting each edge toward the hypothesis with the smallest value in that direction, which is the all-zeros hypothesis when present, its out-degree is zero. This implies the $\gamma$-OIG dimension is at most $3$.
+
+We now choose $k_{u}$, which determines the effective support size for our hard distribution, sufficiently large relative to $n'$ and $\max_{n \leq n'} m(n)$.
+For each $A \subseteq [k_{u}]$ with $|A| = \sqrt{k_{u}}$, we define a realizable distribution $\cD_{A}$ that assigns uniform mass to points in $\{(k_{u},i) : i\in A\}$ and zero mass elsewhere, with all these points labeled $0$. This distribution is realizable by $h_{k_{u},A}$. The hard distribution $\cD_{\rA}$ is then obtained by drawing $\rA$ uniformly at random from all such sets.
+As in the proof overview of \cref{thm:Lowerboundfiniteagg}, we may equivalently draw a random vector enumerating $\rA$ and then draw an independent sequence of indices whose entries select the points observed in the training sample.
+
+By choosing $k_{u} = \omega(n'^2)$, the training sequence $\rS$ observes only $o(\sqrt{k_{u}})$ points from $\rA$. Conditioned on $\rS$, the remaining points in $\rA$ are effectively uniformly distributed over $[k_{u}]$. Since the finite aggregation algorithm $\cA'$ selects at most $\max_{n \leq n'} m(n)$ hypotheses, and each selected hypothesis outputs $0$ on only $\sqrt{k_{u}}$ points, there are at most $\sqrt{k_{u}} \cdot \max_{n \leq n'} m(n)$ points among $(k_{u},1),\ldots,(k_{u},k_{u})$ where any selected hypothesis outputs $0$. On all other points, every selected hypothesis outputs a value strictly larger than $\gamma$, and by the interpolating property of $r$, so does the final predictor. Therefore, on the remaining points in $\rA$, the error rate is roughly $(k_{u} - \sqrt{k_{u}} \max_{n \leq n'} m(n)) / k_{u}$, which for $k_{u}$ sufficiently large is at least $1 - \eps$.
+
+In light of these lower bounds, and especially \cref{thm:notlearnablefiniteagglargerror}, it may seem that the right approach to realizable regression is to run the algorithm of Theorem~2 in \cite{attias2023optimal}. This algorithm achieves sample complexity $\tilde{O}(d_{\gamma,\mathrm{OIG}}/\eps)$ for classes with $\gamma$-OIG dimension $d_{\gamma,\mathrm{OIG}}$, and \cite{attias2023optimal} showed that this complexity measure characterizes learnability in realizable regression: a class is learnable if and only if its $\gamma$-OIG dimension is finite. Moreover, they showed that this sample complexity is nearly optimal. However, while the algorithm is information-theoretically close to optimal, it relies on an extension of the one-inclusion graph to regression and is inherently not efficiently implementable, and far from what is done in practice.
+
+In contrast, finite aggregation, for instance, aggregating empirical risk minimizers/interpolators, is a workhorse of practical machine learning. \cref{thm:LowerboundERMaggregation} and \cref{thm:Lowerboundfiniteagg} establish that the sample complexity of such aggregation techniques, whether through proper or interpolating aggregation of finitely many hypotheses, is governed by the $\gamma$-graph dimension rather than the $\gamma$-OIG dimension.
+This raises a natural question: does there exist a simple and practical aggregation algorithm that achieves sample complexity $O(d_{\gamma}/\eps)$, matching the lower bounds of \cref{thm:LowerboundERMaggregation} and \cref{thm:Lowerboundfiniteagg} up to constant factors? Such an algorithm would witness the tightness of the lower bounds and establish optimality among all such aggregation procedures.
+
+Our next result answers this question affirmatively. We show that a remarkably simple algorithm, taking the pointwise median of just three interpolators trained on independent samples, achieves optimality among all such aggregation procedures.
+\begin{restatable}{theorem}{thmMedianOfThree}\label{thm:medianofthree}
+Let $\gamma \in (0,1)$, let $\cH$ be a hypothesis class with $\gamma$-graph dimension $d_{\gamma}$, and let $\cD$ be a distribution over $\cX \times [0,1]$ realizable by $\cH$.
+Let $\cA$ be any interpolator, and let $\rS_1, \rS_2, \rS_3 \sim \cD^n$ be three independent samples.
+Define the median-of-three interpolator aggregation algorithm $M$ as
+\[
+M(x) = \median(\cA(\rS_1)(x), \cA(\rS_2)(x), \cA(\rS_3)(x)).
+\]
+Then
+\[
+\e_{\rS_1, \rS_2, \rS_3\sim \cD^{n}}[\ls_{\cD}^{\gamma}(M)] = O( d_{\gamma}/n ).
+\]
+\end{restatable}
+\cref{thm:medianofthree} shows that the simple median-of-three interpolator aggregation algorithm achieves expected cutoff loss scaling as $O(d_{\gamma}/n)$. Setting this equal to $\eps$ and solving for $n$ yields a sample complexity of $O(d_{\gamma}/\eps)$ to achieve expected cutoff loss $\eps$. This matches the lower bounds of \cref{thm:LowerboundERMaggregation} and \cref{thm:Lowerboundfiniteagg} up to constant factors, establishing optimality of this algorithm and the tightness of the lower bounds.
+
+
+A result similar to \cref{thm:medianofthree} was first established by \cite{Aden-AliHLZ24} in the context of realizable binary classification. They showed that taking the pointwise majority vote of three interpolators achieves expected $0$-$1$ loss $O(d/n)$, where $d$ is the VC dimension of the hypothesis class. This result was later extended to the weak-to-strong learning setting \cite{HogsgaardLM24,HogsgaardL25} and the multiclass classification setting \cite{AsilisHV25multiproper}.
+
+
+The proof of \cref{thm:medianofthree} is provided in \cref{sec:upperbounds}.
+We now provide a brief overview of the proof of \cref{thm:medianofthree}.
+
+\paragraph{Proof overview \cref{thm:medianofthree}:}
+The proof analyzes the error of the median-of-three interpolator aggregation algorithm by considering the event that the median prediction at a random point $\rx$ differs from the true label $\ry$ by more than $\gamma$. This can happen only if at least two of the three interpolators make predictions that differ from the true label by more than $\gamma$. By a union bound, the expected $\gamma$-cutoff loss $\ls_{\cD}^{\gamma}(M)$ is at most $3$ times the probability that two specific interpolators are both $\gamma$-far from the true label:
+\[
+3\e_{\rS_{1},\rS_{2}\sim\cD^{n}}[\p_{\rx,\ry}[|\cA(\rS_{1})(\rx)-\ry|>\gamma, |\cA(\rS_{2})(\rx)-\ry|>\gamma]],
+\]
+where we have used that $\rS_{1}, \rS_{2},$ and $\rS_{3}$ are identically distributed.
+Using the independence of $\rS_1$ and $\rS_2$, and exchanging the order of expectation and probability, we can rewrite this as
+$
+3\e_{\rx,\ry}[\p_{\rS\sim\cD^{n}}[|\cA(\rS)(\rx)-\ry|>\gamma]^{2}].
+$
+Partitioning $ \cX\times [0,1] $ into sets $
+R_{i}$ eqaul to $\{(x,y) : \p_{\rS\sim\cD^{n}}[|\cA(\rS)(x)-y|>\gamma] \in (2^{-i},2^{-i+1}] \}$
+we can upper bound the above expectation by
+\[
+3\textstyle\sum_{i=1}^{\infty}\p_{\rx,\ry}[(\rx,\ry)\in R_{i}] \cdot 2^{-2i+2}.
+\]
+We show that $p_{i}:=\p_{\rx,\ry}[(\rx,\ry)\in R_{i}]$ is $O(i^{2}2^{i}d_{\gamma}/n)$, which is sufficiently fast to ensure that the sum converges to $O(d_{\gamma}/n)$.
+To bound $p_{i}$, let $\cD_{R_{i}}$ denote the distribution over $\cX \times [0,1]$ conditioned on $(\rx,\ry)\in R_{i}$.
+By definition of $R_{i}$,
+\[
+2^{-i} <
+\e_{\rx,\ry\sim \cD_{R_{i}}}[\p_{\rS\sim\cD^{n}}[|\cA(\rS)(\rx)-\ry|>\gamma]].
+\]
+Exchanging the order of expectation, this equals
+\[
+\e_{\rS\sim\cD^{n}}[\ls_{\cD_{R_{i}}}^{\gamma}(\cA(\rS))].
+\]
+Using an upper bound on the interpolator cutoff loss in terms of the $\gamma$-graph dimension, we can bound this quantity by $O(d_{\gamma}\ln((np_{i})/d_{\gamma})/(np_{i}))$, yielding the relation
+\[
+ 2^{-i}=O(d_{\gamma}\ln((np_{i})/d_{\gamma})/(np_{i})) .
+\]
+Solving for $p_{i}$ gives the upper bound
+\[
+p_{i} = O(i^{2}2^{i}d_{\gamma}/n).
+\]
+The main novelty in this proof lies in a new error bound on the cutoff loss for the interpolator in terms of the $\gamma$-graph dimension, which is sharp enough to yield the desired bound on $p_{i}$. Specifically, we show that: for any hypothesis class with $\gamma$-graph dimension $d_{\gamma}$, interpolator $\cA$, and  distribution $\cD$, with probability at least $1-\delta$ over $\rS \sim \cD^n$,
+\[
+\ls_{\cD}^{\gamma}(\cA(\rS)) = O\big( (d_{\gamma}\ln^{2}(n/d_{\gamma})+\ln(1/\delta))/n\big).
+\]
+This is a strict improvement over the previous best-known bound of Theorem 1 in \cite{attias2023optimal}, which established the same guarantee but with $\ln^{2}(n)$ instead of $\ln^{2}(n/d_{\gamma})$.
+The difference may seem minor, but it is crucial for obtaining the desired bound on $p_{i}$ in the proof of \cref{thm:medianofthree} and obtaining optimality of the algorithm. Had we used the previous bound from Theorem 1 of \cite{attias2023optimal}\footnote{Theorem 1 in \cite{attias2023optimal} has a small typo in the statement from reading the proof carefully, the error decays as $O((d_{\gamma}\ln^{2}(n)+\ln(1/\delta))/n)$, which is what we stated above.}, we would have obtained
+\[
+2^{-i} =O( d_{\gamma}\ln^{2}(np_{i})/(np_{i})),
+\]
+implying the weaker bound $p_{i} = O(2^{i}d_{\gamma}(\ln^{2}(d_{\gamma})+i^{2})/n)$, resulting in a superfluous $ \ln^{2}{(d_{\gamma})} $-factor in the bound, so being insufficient to ensure the optimal $O(d_{\gamma}/n)$ bound on the expected cutoff loss.
+
+Improving the interpolator upper bound to depend on $\ln^{2}(n/d_{\gamma})$ rather than $\ln^{2}(n)$ is therefore a key technical contribution of this work. This improvement requires refining a key step in the proof of \cite{attias2023optimal}, which uses a bound on the disambiguation size of a partial concept class from Theorem 12 of \cite{alon2022theory}. We observe that an improved disambiguation size bound yields the improved interpolator bound stated above, and we provide such an improvement to Theorem 12 of \cite{alon2022theory}.
+
+\cref{thm:medianofthree}, combined with \cref{thm:LowerboundERMaggregation} and \cref{thm:Lowerboundfiniteagg}, shows optimality of the median-of-three interpolator aggregation algorithm up to constant factors among a broad class of aggregation procedure, and tightness of the lower bounds. With the median-of-three interpolator algorithm being "close" to proper, a natural question arises: can proper learning algorithms, those that output a hypothesis from $\cH$, also achieve this optimal sample complexity, or are aggregation algorithms (even simple) inherently more powerful?
+
+Our final result answers this question by establishing a lower bound on the sample complexity of any proper learner in terms of the $\gamma$-graph dimension that is strictly larger than both the lower bounds in \cref{thm:LowerboundERMaggregation} and \cref{thm:Lowerboundfiniteagg} and the matching upper bound in \cref{thm:medianofthree}. Together, these bounds demonstrate that aggregation, even when combining only three interpolating hypotheses, can achieve strictly better sample complexity than any proper learning algorithm in the realizable regression setting.
+\begin{restatable}{theorem}{LowerboundproperlearnerTheorem}\label{thm:Lowerboundproperlearner}
+    For any $ 0<\gamma<1 $, and $ d_{\gamma}\geq 2 $, there exists a hypothesis class $ \cH $ with $ \gamma $-graph dimension $ d_{\gamma} $ such that for any proper learning algorithm $ \cA $, and for any $ 0<\eps<\frac{1}{64 e} $, there exists a realizable distribution $ \cD $ such that if $ \cA $ receives $ n \leq \frac{d_{\gamma}}{32\eps} \ln{(\frac{1}{64 e \eps})} $ i.i.d. samples $ \rS\sim \cD^{n}$ from $ \cD $, it holds that
+    \begin{align}
+    \e_{\rS\sim\cD^{n}}[\ls^{\gamma}_{\cD}(\cA(\rS))] \geq 4\eps/3.
+    \end{align}
+\end{restatable}
+\cref{thm:Lowerboundproperlearner} shows that for any $\gamma$-graph dimension $d_{\gamma}$, there exist hypothesis classes for which any proper learning algorithm requires sample complexity at least $\Omega(d_{\gamma}\log(1/\eps)/\eps)$ to achieve expected cutoff loss $\eps$. This lower bound is strictly larger than both the lower bounds in \cref{thm:LowerboundERMaggregation} and \cref{thm:Lowerboundfiniteagg}, which are $\Omega(d_{\gamma}/\eps)$, and the matching upper bound in \cref{thm:medianofthree}, which is $O(d_{\gamma}/\eps)$. Thus, aggregation, even when combining only three interpolating hypotheses, can achieve strictly better sample complexity than any proper learning algorithm in the realizable regression setting.
+
+We now provide a brief overview of the proof of \cref{thm:Lowerboundproperlearner}, with the full proof given in \cref{sec:Lowerboundproperlearner}.
+
+\paragraph{Proof overview \cref{thm:Lowerboundproperlearner}:}
+The proof constructs a hypothesis class $\cH$ with $\gamma$-graph dimension $d_{\gamma}$, over a ``split'' input space $\cX = \bigcup_{k=d_\gamma-1}^{\infty} \cX_k$, where each $\cX_{k} = \{(k,x) : x \leq k\}$ for $k \geq d_{\gamma}-1$. For each $ k $ and $ A\subseteq [k] $ with $ |A|=d_{\gamma}-1 $, the hypothesis $ h_{k,A} $ is defined to output $ 0 $ on points $ (k,x)$, $x\in [k]\backslash A $ and a unique value $ \gamma_{k,A}\in(\gamma,1] $ elsewhere. The overall hypothesis class is $ \cH = \bigcup_{k=d_{\gamma}-1}^{\infty} \{h_{k,A} : A\subseteq [k], |A|=d_{\gamma}-1\} $. To see that the $\gamma$-graph dimension is exactly $d_{\gamma}$, we first observe that the point set $\{(2d_{\gamma},1),\ldots,(2d_{\gamma},d_{\gamma})\}$ with witness hypothesis $ h_{2d_{\gamma},\{d_{\gamma}+2,\ldots,2d_{\gamma}\}} $ (which is all zero on the point set) is $\gamma$-graph shattered. This can be seen by for any subset $ B\subseteq \{(2d_{\gamma},1),\ldots,(2d_{\gamma},d_{\gamma})\} $ of size at most $ d_{\gamma}-1 $ there exists a hypothesis $ h_{k,B\cup B'} $, with $ B'\subseteq \{(2d_{\gamma},d_{\gamma}+1),\ldots,(2d_{\gamma},2d_{\gamma})\} $ such that $ |B\cup B'|=d_{\gamma}-1 $, such that if $ (k,x)\in B $ then $ h_{k,B\cup B'}(k,x)=\gamma_{k,B\cup B'}>\gamma $ so strictly more than $ \gamma $ away from $ h_{2d_{\gamma},\{d_{\gamma}+1,\ldots,2d_{\gamma}\}} $  and else $ 0 $ implying that it is equal to $ h_{2d_{\gamma},\{d_{\gamma}+1,\ldots,2d_{\gamma}\}} $ outside $ B $. Furthermore any hypothesis $ h_{k,A} $ with $ k\not=2d_{\gamma} $ would be more than $ \gamma $ away from $ h_{2d_{\gamma},\{d_{\gamma}+1,\ldots,2d_{\gamma}\}} $ on the whole point set. Concluding that the point set can be $ \gamma $-graph shattered. Conversely, for any set of size $d_{\gamma}+1$, any witness hypothesis $h_{k,A}$ outputting a unique value $\gamma_{k,A}$ on one of these points, call it $ x' $ , is preventing the existence of another hypothesis $ h' $  that agrees with $h_{k,A}$ on this point $ x' $  while being $\gamma$-far on another point, as the condition $ h'(x')=h_{k,A}(x')=\gamma_{k,A} $ implies $ h'=h_{k,A} $ by uniqueness of value $ \gamma_{k,A} $ for the hypothesis $ h_{k,A} $. Thus, the only other possible witness hypotheses $ h_{k,A} $ are all zero on the $ d_{\gamma}+1 $ points, which implies that all the points $ (k_{1},x_{1}),\ldots,(k_{d_{\gamma}+1},x_{d_{\gamma}+1}) $ satisfy $ k=k_{1}=\ldots=k_{d_{\gamma}+1} $. However, for this witness it is not possible to find a hypothesis that differs on $ d_{\gamma} $ points and agrees on the last one, since any hypothesis $ h_{k',A'} $ with $ k'=k $ is strictly larger than $ \gamma $ on only $ |A'|=d_{\gamma}-1 $ points in $ (k,1),\ldots,(k,k) $, so it can differ from $ h_{k,A} $ on at most $ d_{\gamma}-1 $ points, and $ h_{k',A'} $ with $ k'\not=k $ is strictly larger than $ \gamma $ for all points in $ (k,1),\ldots,(k,k) $. Thus, we conclude that no set of $ d_{\gamma}+1 $ points can be $ \gamma $-graph shattered, and hence the $ \gamma $-graph dimension is exactly $ d_{\gamma} $ as claimed.
+
+
+To construct the hard distribution $ \cD $, we first carefully choose $ k_{u} $, the effective universe size, sufficiently large relative to $ \eps $, namely $ k_{u} = \Theta(d_{\gamma}/\eps) $. For any $ A\subseteq [k_{u}] $ with $ |A|=k_{u}-d_{\gamma}+1 $, we define a realizable distribution $ \cD_{A} $ that assigns uniform mass $ \Theta(1/k_{u})=\Theta(\eps/d_{\gamma}) $ to points in $ \{(k_{u},i) : i\in A\} $ and zero mass elsewhere, with the points being labelled $ 0 $. That is, the distribution only reveals zeros to the learner and is realizable by $ h_{k_{u},A^c} $, where $A^c=[k_u]\backslash A$. The hard distribution $ \cD_{\rA} $ is then obtained by drawing $ \rA $ uniformly at random from all such sets. Again, as in the proof overview of \cref{thm:Lowerboundfiniteagg}, we may view the sample as generated from a random vector enumerating $\rA$ together with an independent sequence of sampled indices. The first observation is that by a coupon collector argument, after drawing $ O(d_{\gamma}\ln{(1/\eps )}/\eps) $ samples from the distribution $ \cD_{\rA} $, with constant probability at least $ \Omega(d_{\gamma}) $ points from $ \{(k_{u},i) : i\in \rA\} $ are missing from the training sequence $ \rS $. Conditioned on $ \rS $, these points can ``intuitively" be thought of as distributed uniformly at random over the points not in $ \rS $. Furthermore, given $ \rS $, the proper learning algorithm $ \cA $ has selected a hypothesis $ h_{k_{u},A'} $ for some $ A' \subseteq [k_{u}] $ with $ |A'|=d_{\gamma}-1 $. Since at least $ \Omega(d_{\gamma}) $ points are missing from $ \rS $, we can show that with constant probability, at least $ \Omega(d_{\gamma}) $ of these missing points lie in $ A' $, meaning that the hypothesis $ h_{k_{u},A'} $ outputs a value strictly larger than $ \gamma $ on these points and thus misclassifies them. Since each of these points has mass $ \Theta(\eps/d_{\gamma}) $ under $ \cD_{\rA} $, this yields a total loss of at least $ \Omega(d_{\gamma}) \cdot \Theta(\eps/d_{\gamma}) = \Omega(\eps) $ as claimed.
+
+The idea in this proof, using a coupon collector argument to show that proper learners incur an extra $\ln(1/\eps)$ factor in their sample complexity, originates from \cite{AuerO07} in the context of binary classification. However, their result applied only to a specific worst case proper learning algorithm, whereas our proof establishes the lower bound for any proper learning algorithm. The latter was also achieved for binary classification by \cite{BousquetHMZ20}.
+
+
+
+
+
+

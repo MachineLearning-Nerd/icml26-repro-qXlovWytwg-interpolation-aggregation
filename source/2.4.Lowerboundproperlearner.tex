@@ -1,0 +1,266 @@
+\subsection{Proof of \cref{thm:Lowerboundproperlearner}}\label{sec:Lowerboundproperlearner}
+In this section we present the proof of \cref{thm:Lowerboundproperlearner2} which contains both a constant probability lower bound and expectation lower bound, where the statement in \cref{thm:Lowerboundproperlearner} follows from the latter. We now state \cref{thm:Lowerboundproperlearner2} and then give its proof.
+\begin{restatable}{theorem}{LowerboundproperlearnerTheorem}\label{thm:Lowerboundproperlearner2}
+    For any $ 0<\gamma<1 $, and $ d_{\gamma}\geq 2 $, there exists a hypothesis class $ \cH $ with $ \gamma $-graph dimension $ d_{\gamma} $ such that for any proper learning algorithm $ \cA $, and for any $ 0<\eps<\frac{1}{64 e} $, there exists a realizable distribution $ \cD $ such that if $ \cA $ receives $ n \leq \frac{d_{\gamma}}{32\eps} \ln{\left(\frac{1}{64 e \eps}\right)} $ i.i.d. samples $ \rS\sim \cD^{n}$ from $ \cD $, then with probability at least $ 1/48 $ over $ \rS $, it holds that
+    \begin{align}\label{eq:Lowerboundproperleanertheorem1}
+        \ls^{\gamma}_{\cD}(\cA(\rS)) > \eps,
+    \end{align}
+    and
+    \begin{align}\label{eq:Lowerboundproperleanertheorem2}
+    \e_{\rS\sim\cD^{n}}\left[\ls^{\gamma}_{\cD}(\cA(\rS))\right] \geq 4\eps/3.
+    \end{align}
+    where the distributions $ \cD $ in the two cases may be different.
+\end{restatable}
+\begin{proof}[Proof of \cref{thm:Lowerboundproperlearner2}]
+Let $ 0<\gamma<1 $, $ d\in \mathbb{N} $, and let the input space be $ \cX = \bigcup_{k=d-1}^{\infty} \{(k,x) : x \leq k\}$. We start constructing the hypothesis class $ \cH^{\gamma,d} $. To this end, we first notice that $ \bigcup_{k=d-1}^{\infty} \{(k,A): A\subseteq [k], |A|=d-1\} $ is a countably infinite set. Thus, for each $ (k,A) $ in this set, we can define a unique $ \gamma_{k,A}\in(\gamma,1] $, which we will do in the following. We will now map each of these tuples to a hypothesis, where the union of these hypotheses will constitute our hypothesis class. Now for integers $ k\geq d-1 $ and $A\subseteq [k]$, where $ |A|=d-1 $, we define the hypothesis $ h_{k,A}:\cX\rightarrow [0,1] $ as
+\begin{align*}
+    h_{k,A}(x,y) = \begin{cases}
+    0 & \text{ if } x=k, y\in [k]\backslash A,\\
+    \gamma_{k,A} & \text{ else }.
+\end{cases}
+\end{align*}
+We then define the hypothesis class $ \cH^{\gamma,d} = \bigcup_{k=d-1}^{\infty}\{ h_{k,A} : A\subseteq [k], |A|=d-1 \} $.
+
+\paragraph*{$\gamma$-graph dimension of $\cH^{\gamma,d}.$} We now notice that the hypothesis class $ \cH^{\gamma,d} $ has $ \gamma $-graph dimension at least $ d $, since the set $ \{(2d,y): 1\leq y\leq d\} $ is $ \gamma $-graph shattered by $ \cH^{\gamma,d} $, with the witness hypothesis $ h_{2d,\{d+2,\ldots,2d\}} $. To see why, we first notice that $ h_{2d,\{d+2,\ldots,2d\}} $ is all $ 0 $ on $ \{(2d,y): 1\leq y\leq d\} $, so it suffices to show that for any $ B\subseteq [d] $ there is a hypothesis $ h\in \cH^{\gamma,d} $, such that $ h((2d,y))>\gamma $ for $ y \in B $ and $ h((2d,y))=0 $ for $ y \in [d]\backslash B $. Thus if $ B=[d] $, then $ h_{2d+1,\{1,\ldots,d-1\}} $ satisfies that $ h_{2d+1,\{1,\ldots,d-1\}}((2d,y)) =\gamma_{2d+1,\{1,\ldots,d-1\}}>\gamma$, for $ y\in B $  as wanted. Otherwise, if $ |B|\leq d-1 $, the hypothesis $ h_{2d,B\cup B'} $, where $ B' \subseteq \{d+1,\ldots,2d\} $ with $ |B'|=d-1-|B| $, satisfies that for any $ y\in B $, $ h_{2d,B\cup B'}(2d,y)=\gamma_{2d,B\cup B'} >\gamma$, and for any $ y\in [d]\backslash B $, $ h_{2d,B\cup B'}(2d,y)=0 $, as wanted. Thus $ \cH^{\gamma,d} $ has $ \gamma $-graph dimension at least $ d $.
+
+We now show that the hypothesis class $ \cH^{\gamma,d} $ has $ \gamma $-graph dimension at most $ d $. Let $ S=\{(x_1,y_1),\ldots,(x_{d+1},y_{d+1})\}\subseteq \cX $ be any set of size $ d+1 $ and assume for the sake of contradiction that $ \cH^{\gamma,d} $ shatters $ S $ with $ h_{k,A}\in \cH^{\gamma,d} $ as the witness hypothesis. We first observe that if there exists an $i\in [d+1] $ with $ h_{k,A}((x_{i},y_{i}))=\gamma_{k,A} >0$, then by uniqueness of $ \gamma_{k,A} $, it must hold that if $ h_{k',A'}((x_{i},y_{i}))=h_{k,A}((x_{i},y_{i})) $, then $ (k',A')=(k,A) $, implying that for $ j\in[d+1] $ with $ j\not=i $ we can not have $ h_{k',A'}((x_{i},y_{i}))=h_{k,A}((x_{i},y_{i})) $ and $ |h_{k',A'}((x_{j},y_{j}))- h_{k,A}((x_{j},y_{j}))|>\gamma$ simultaneously, contradicting that $ h_{k,A} $ is a witness hypothesis of the $ \gamma $-shattering. Now for the case that $ h_{k,A}((x_{i},y_{i}))=0 $ for all $ i\in[d+1] $, it must be the case that $x=x_{1}=\ldots=x_{d+1},$ furthermore implying that $ x\geq d+1 $, since otherwise the points in $ S $ could not be distinct, which is required for them to be shattered. We now claim that for $ B=\{1,\ldots,d\} $, there is no hypothesis $ h_{k',A'}\in \cH^{\gamma,d} $, such that for any $ i\in B $, $ h_{k',A'}((x,y_{i}))>\gamma $, and $ h_{k',A'}((x,y_{d+1}))=0 $. To see this we first notice that any $ h_{k',A'} $ with $ k'\not=x $ would fail to comply with $ h_{k',A'}((x,y_{d+1}))=0 $, since in this case $ h_{k',A'}((x,y_{d+1}))=\gamma_{k',A'}>0 $. Furthermore in the case that $ k'=x $, since $ |A'|=d-1 $, there exists at least one $ i\in B $ such that $ y_{i}\not\in A' $, implying that $ h_{k',A'}((x,y_{i}))=0 $, contradicting that $ h_{k',A'}((x,y_{i}))>\gamma $. Thus we have shown that $ \cH^{\gamma,d} $ has $ \gamma $-graph dimension exactly $ d $.
+
+\paragraph*{Lower bounds.} We now define a family of distributions wherein we for any proper learning algorithm $ \cA $ will find a hard distribution. To this end let
+\begin{align*}
+ k_{u}= \left\lceil \frac{ d}{16\eps}\right\rceil
+\end{align*}
+be the choice of effective universe size (the place where our distributions will have support inside).
+We remark that this choice of $ k_{u} $  implies the following inequalities, useful for the proof:
+\begin{align}
+ \eps(k_{u}-d+1)&\leq \eps\left(\frac{d}{16\eps}-d+2\right) \leq \frac{d}{16}\label{eq:lowerboundproper0.1}
+ \\
+ k_{u}&\geq \frac{d}{16\eps} > 2d+1  \label{eq:lowerboundproper0.2}
+\end{align}
+where in the first line we have used that $ \lceil x\rceil \leq x+1 $ and $ d\geq 2 $ and in the second line we have used that $ \eps<1/(64e) $ and $ d\geq 2 $. Furthermore let
+\begin{align*}
+ Q=\left\{ \vec{A}\in [k_{u}]^{k_{u}-d+1}:\forall i,j\in[k_u-d+1], i\not=j, \vec{A}_{i}\not= \vec{A}_{j} \right\}
+\end{align*}
+where each of these vectors will be used to define a distribution $ \cD_{\vec{A}} $ as follows. For any $ \vec{A}\in Q $, we define the distribution $ \cD_{\vec{A}} $ over $ \cX\times [0,1] $ as
+\begin{align*}
+ \cD_{\vec{A}}(((x,y),0)) = \begin{cases}
+    \frac{1}{k_{u}-d+1} & \text{ if } x=k_{u},y \in \vec{A},\\
+   0 & \text{ else }.
+\end{cases}
+\end{align*}
+We notice that $ \cD_{\vec{A}} $ is realizable by $ \cH^{\gamma,d} $, since $ h_{k_{u},\{\vec{A}^{c}\}} $, where $ \{\vec{A}^{c}\}=\{  i\in [k_{u}] \mid \forall j\in[k_{u}-d+1]: i\not= \vec{A}_{j}\}  $ is constant zero on the support of $ \cD_{\vec{A}} $. We notice that sampling from $ \cD_{\vec{A}} $ can also be seen as sampling $ \rt\sim\cD_{t} $ with $ \p_{\cD}[\rt=i]=\frac{1}{k_{u}-d+1} $ for $ i \in [k_{u}-d+1] $, and then returning the sample $ ((k_{u},\vec{A}_{\rt}),0) $. From now on we will identify samples from $ \cD_{\vec{A}} $ with samples from $ \cD_{t} $ via this mechanism. Thus we will let $ \rS(\vec{A}|\vec{\rt})=(((k_{u},\vec{A}_{\rt_{1}}),0),\ldots,((k_{u},\vec{A}_{\rt_{n}}),0)) $ be the training sequence of size $ n $ sampled i.i.d from $ \cD_{\vec{A}} $ using the random vector $ \vec{\rt}=(\rt_{1},\ldots,\rt_{n}) $. This perspective also implies that for a learning algorithm $ \cA $,
+\begin{align*}
+ \ls^{\gamma}_{\cD_{\vec{A}}}(\cA(\rS(\vec{A}|\vec{\rt})))=\p_{((\rx,\ry),\rz)\sim \cD_{\vec{A}}}[|\cA(\rS(\vec{A}|\vec{\rt}))(\rx,\ry)-\rz|>\gamma]=\p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{A}|\vec{\rt}))(k_{u},\vec{A}_{\rt})>\gamma]
+\end{align*}
+where the second equality follows from $ \rz=0 $ given the definition of $ \cD_{\vec{A}} $. We will start by showing \cref{eq:Lowerboundproperleanertheorem1} and then show \cref{eq:Lowerboundproperleanertheorem2}. Let from now on $ \cA $ be any proper learning algorithm.  Now using the above observation about how to rewrite the loss, and using the alternative sampling procedure of $ \rS(\vec{A},\vec{\rt}) $, we have that for any $ \vec{A}\in Q $,
+\begin{align*}
+ \p_{\rS\sim \cD_{\vec{A}}^{n}}\left[ \ls^{\gamma}_{\cD_{\vec{A}}}(\cA(\rS))>\eps\right]
+    =
+\p_{\vec{\rt}\sim \cD_{t}^{n}}\left[ \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{A}|\vec{\rt}))(k_{u},\vec{A}_{\rt})>\gamma]>\eps\right].
+\end{align*}
+Using this and letting $ \vec{\rA} $ being drawn uniformly from $ Q $ (denoted as $ \vec{\rA} \sim Q$ ), we have that
+\begin{align}\label{eq:lowerboundproper3}
+ \p_{\vec{\rA}\sim Q}\left[\p_{\rS\sim \cD_{\vec{\rA}}^{n}}\left[ \ls^{\gamma}_{\cD_{\vec{\rA}}}(\cA(\rS))>\eps\right]\right]
+    =&\p_{\vec{\rA}\sim Q}\left[\p_{\vec{\rt}\sim \cD_{t}^{n}}\left[ \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{\rt}))(k_{u},\vec{\rA}_{\rt})>\gamma]>\eps\right]\right]\nonumber
+    \\
+    =&\p_{\vec{\rt}\sim \cD_{t}^{n}}\left[\p_{\vec{\rA}\sim Q}\left[  \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{\rt}))(k_{u},\vec{\rA}_{\rt})>\gamma]>\eps\right]\right]
+.\end{align}
+We will show that the last term in the above is lower bounded by $ 1/48 $, i.e.
+\begin{align}\label{eq:lowerboundproper4}
+ \p_{\vec{\rt}\sim \cD_{t}^{n}}\left[\p_{\vec{\rA}\sim Q}\left[  \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{\rt}))(k_{u},\vec{A}_{\rt})>\gamma]>\eps\right]\right]\geq \frac{1}{48},
+\end{align}
+implying that there exists a $ \vec{A} \in Q$ such that
+\begin{align*}
+    \p_{\rS\sim \cD_{\vec{A}}^{n}}\left[ \ls^{\gamma}_{\cD_{\vec{A}}}(\cA(\rS))>\eps\right] \geq \frac{1}{48},
+\end{align*}
+further implying the statement in \cref{eq:Lowerboundproperleanertheorem1}.
+Thus we now lower bound \cref{eq:lowerboundproper4}. To this end, let's define the set of indices seen and not seen in $ \vec{\rt} $
+\begin{align*}
+    I_{\not \vec{\rt}}=\left\{ j \in [k_{u}-d+1]: j\not \in \{\vec{\rt}\} \right\} \quad \text{ and } \quad I_{\vec{\rt}}=\left\{ j \in [k_{u}-d+1]: j \in \{\vec{\rt}\} \right\}.
+\end{align*}
+We then have that
+\begin{align*}
+   &\p_{\vec{\rt}\sim \cD_{t}^{n}}\left[\p_{\vec{\rA}\sim Q}\left[  \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{\rt}))(k_{u},\vec{\rA}_{\rt})>\gamma]>\eps\right]\right]
+   \\
+   \geq
+   &\p_{\vec{\rt}\sim \cD_{t}^{n}}\left[\p_{\vec{\rA}\sim Q}\left[  \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{\rt}))(k_{u},\vec{\rA}_{\rt})>\gamma]>\eps\right]\ind\{|I_{\not \vec{\rt}}|\geq d\}\right].
+\end{align*}
+We will show that for any realization $ \vec{t} $ of $ \vec{\rt} $ with $ |I_{\not \vec{t} }|\geq d $, it holds that
+\begin{align}\label{eq:lowerboundproper4.1}
+ \p_{\vec{\rA}\sim Q}\left[  \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{t}))(k_{u},\vec{\rA}_{\rt})>\gamma]>\eps\right]\geq \frac{1}{24},
+\end{align}
+implying that
+\begin{align}\label{eq:lowerboundproper5}
+    \p_{\vec{\rt}\sim \cD_{t}^{n}}\left[\p_{\vec{\rA}\sim Q}\left[  \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{\rt}))(k_{u},\vec{\rA}_{\rt})>\gamma]>\eps\right]\right]
+   \geq
+   \frac{1}{24}
+   \p_{\vec{\rt}\sim \cD_{t}^{n}}\left[|I_{\not \vec{\rt}}|\geq d\right].
+\end{align}
+Lastly we will show that
+\begin{align}\label{eq:lowerboundproper6}
+    \p_{\vec{\rt}\sim \cD_{t}^{n}}\left[|I_{\not \vec{\rt}}|\geq d\right]\geq 1/2,
+\end{align}
+implying \cref{eq:lowerboundproper4} by combining the above two inequalities in \cref{eq:lowerboundproper5} and \cref{eq:lowerboundproper6}.
+We first show \cref{eq:lowerboundproper4.1} and then \cref{eq:lowerboundproper6}. To this end let $ \vec{t} $ be any realization of $ \vec{\rt} $ with $ |I_{\not \vec{t} }|\geq d $. We have that
+\begin{align}\label{eq:lowerboundproper7}
+    \p_{\vec{\rA}\sim Q}\left[  \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{t}))(k_{u},\vec{\rA}_{\rt})>\gamma]>\eps\right]
+    =&
+    \p_{\vec{\rA}\sim Q}\left[ \sum_{i\in \{\vec{\rA}\}} \frac{\ind\{\cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}}{k_{u}-d+1}  >\eps\right]
+    \\
+    =
+    &\p_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|>\eps(k_{u}-d+1)\right]
+    \\
+    &\geq
+    \p_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|>\frac{d}{8}\right]\nonumber
+\end{align}
+where the last inequality follows from \cref{eq:lowerboundproper0.1}.
+Let $ \vec{\rA}_{I_{\not\vec{t}}}=(\rA_{(I_{\not\vec{t}})_{1}},\ldots,\rA_{(I_{\not\vec{t}})_{|I_{\not\vec{t}}|}})$, be the subvector of $ \vec{\rA} $ consisting of indices from $ I_{\not\vec{t}} $ and let $ \vec{\rA}_{I_{\vec{t}}}= (\rA_{(I_{\vec{t}})_{1}},\ldots,\rA_{(I_{\vec{t}})_{|I_{\vec{t}}|}}) $ be the subvector of $ \vec{\rA} $ consisting of indices from $ I_{\vec{t}} $. By the law of total probability we have that
+\begin{align*}
+    &\p_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|>\frac{d}{8}\right]
+    \\
+    =&
+    \sum_{x\in[k_{u}]^{k_{u}-d+1-|I_{\not\vec{t}}|}}\p_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|>\frac{d}{8} \bigg| \vec{\rA}_{I_{\vec{t}}}=x\right] \p_{\vec{\rA}_{I_{\vec{t}}}\sim Q_{I_{\vec{t}}}}\left[\vec{\rA}_{I_{\vec{t}}}=x\right]
+\end{align*}
+where $ Q_{I_{\vec{t}}} $ is the distribution over $ \vec{\rA}_{I_{\vec{t}}} $ induced by $ \vec{\rA} $ having the uniform distribution on $ Q $.
+We will show that
+\begin{align}\label{eq:lowerboundproper4.2}
+    \p_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|>\frac{d}{8} \bigg| \vec{\rA}_{I_{\vec{t}}}=x\right] \geq \frac{1}{24}
+\end{align}
+for any fixed $ x\in[k_{u}]^{k_{u}-d+1-|I_{\not\vec{t}}|} $, which by the above implies \cref{eq:lowerboundproper4.1}.
+Now for any fixed $ x\in[k_{u}]^{k_{u}-d+1-|I_{\not\vec{t}}|} $, we have that $ \vec{\rA}_{I_{\not\vec{t}}} \in [k_{u}]^{|I_{\not\vec{t}}|}$ is uniformly distributed on the vectors of length $ |I_{\not\vec{t}}| $ with distinct entries from  $ [k_{u}]\backslash \{x\}$. Furthermore for a fixed $ x $ we have since  $ \rS(\vec{\rA},\vec{t})=((((k_{u},\vec{\rA}_{t_{1}}),0),\ldots,((k_{u},\vec{\rA}_{t_{n}}),0))) $ only depends on $ \vec{\rA}_{I_{\vec{t}}} =x $, that $ \cA(\rS(\vec{\rA}|\vec{t})) $ is fixed. Since $ \cA $ is a proper learning algorithm, the latter further implies that $ \cA(\rS(\vec{\rA}|\vec{t}))=h_{k',A'}\in \cH^{\gamma,d} $, meaning that
+\begin{align*}
+    \{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\} = \{i\in\{\vec{\rA}\}: h_{k',A'}(k_{u},i)>\gamma\}=
+    \begin{cases}
+        \{\vec{\rA}\} & \text{ if } k'\not= k_{u},\\
+        \{\vec{\rA}\}\cap A' & \text{ if } k' = k_{u}.
+    \end{cases}
+\end{align*}
+where we in the last equality have used that by definition of $ h_{k',A'} $, it holds that $ h_{k',A'}(k_{u},t)=\gamma_{k',A'}>\gamma $ if $ k'\not=k_{u} $, and $ h_{k',A'}(k_{u},t)=0 $ if $ k'=k_{u} $ and $ t\not\in A' $, and $ h_{k',A'}(k_{u},t)=\gamma_{k',A'}>\gamma $ if $ k'=k_{u} $ and $ t\in A' $.
+For the first case in the above, $ k'\not=k_{u} $, the size of the set inside the probability of \cref{eq:lowerboundproper4.2} is $ |\{\vec{A}\}|=k_{u}-d+1\geq d+2 $ by \cref{eq:lowerboundproper0.2}, and the lower bound in \cref{eq:lowerboundproper4.2}  follows. In the second case $k'=k_{u} $ and $ |\{\vec{\rA}_{I_{\vec{t}}}\}\cap A'|=|\{x\}\cap A'|\geq d/2$, the lower bound in \cref{eq:lowerboundproper4.2} also follows. In the last case $k'=k_{u} $ and $ |\{\vec{\rA}_{I_{\vec{t}}}\}\cap A'| = |\{x\}\cap A'|< d/2$, we have that $ |([k_{u}]\backslash\{x\})\cap A'|=|([k_{u}]\cap A')\backslash(\{x\}\cap A')| \geq  |([k_{u}]\cap A')|-|(\{x\}\cap A')|\geq d-1-(d/2-1/2)\geq (d-1)/2$, where we have used in the last step that $ |\{x\}\cap A'|< d/2 $ implies $ |\{x\}\cap A'|\leq d/2-1/2 $.
+Furthermore we have that $ |k_{u}\backslash\{x\}| = k_u - |\{x\}|=d-1+ |I_{\not\vec{t}}| $.
+Using this we have that
+\begin{align*}
+ &\e_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}| \bigg| \vec{\rA}_{I_{\vec{t}}}=x\right]
+ =
+ \e_{\vec{\rA}\sim Q}\left[ |\{\vec{\rA}\}\cap A'| \bigg| \vec{\rA}_{I_{\vec{t}}}=x\right]
+ \\
+\geq&
+ \e_{\vec{\rA}\sim Q}\left[ |\{\vec{\rA}_{I_{\not\vec{t}}}\}\cap A'| \bigg| \vec{\rA}_{I_{\vec{t}}}=x\right]
+ =
+  \e_{\vec{\rA}\sim Q}\left[ \sum_{i=1}^{|I_{\not\vec{t}}|} \ind\{(\vec{\rA}_{I_{\not\vec{t}}})_{i} \in A'\} \bigg| \vec{\rA}_{I_{\vec{t}}}=x\right]= |I_{\not\vec{t}}| \frac{|([k_{u}]\backslash \{x\})\cap A'|}{|[k_{u}]\backslash \{x\}|}
+  \\&\geq
+ |I_{\not\vec{t}}| \frac{(d-1)/2}{d-1+ |I_{\not\vec{t}}| }
+ =
+ \frac{d-1}{2}\frac{|I_{\not\vec{t}}|}{d-1+ |I_{\not\vec{t}}| }
+ \geq \frac{d-1}{2} \frac{d}{d-1+ d} = \frac{d-1}{2} \frac{d}{2d-1}\geq \frac{d}{6}
+\end{align*}
+where the second equality follows from the entries of $ \vec{\rA}_{I_{\not\vec{t}}} $ being distinct, the third equality from $ \vec{\rA}_{I_{\not\vec{t}}} \in [k_{u}]^{|I_{\not\vec{t}}|}$ being uniformly distributed on the vectors of length $ |I_{\not\vec{t}}| $ with distinct entries from  $ [k_{u}]\backslash \{x\}$,  the second to last inequality follows from $ |I_{\not\vec{t}}|\geq d $ and $ \frac{a}{b+a} \geq \frac{c}{b+c}$ for $ a\geq c >0 $ and $ b\geq0 $. Using this lower bound on the expectation and that $|\{\vec{A}\}\cap A'|\leq |A'|=d-1\leq d$ we have by \cref{lem:reversemarkov} that
+\begin{align*}
+    &\p_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|>d/8\bigg| \vec{\rA}_{I_{\vec{t}}}=x\right]
+    \\
+    =
+    &\p_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|/d>1/8\bigg| \vec{\rA}_{I_{\vec{t}}}=x\right]\geq \frac{1}{6}-\frac{1}{8}= \frac{1}{24}
+\end{align*}
+which shows \cref{eq:lowerboundproper4.2}.
+
+We now show \cref{eq:lowerboundproper6}. To this end let $ \rX_{i} $ be the random variable counting number of draws from $ \cD_{t} $ before seeing a new element in $ [k_{u}-d+1] $ after having seen $ i-1 $ different elements in $ [k_{u}-d+1] $, i.e. $ \rX_{i} $ is geometrically distributed with parameter $ p_{i}=\frac{k_{u}-d+2-i}{k_{u}-d+1} $. We then have that $ \rX = \sum_{i=1}^{k_{u}-2d} \rX_{i} $, is the number of draws needed to have seen $ k_{u}-2d $ different elements in $ [k_{u}-d+1] $ meaning there are $ k_{u}-d+1-(k_{u}-2d)= d+1 $ unseen elements, i.e. $ |I_{\not \vec{\rt}}|\geq d $. Thus if we can show that $ \rX>n $ with probability at least $ 1/2 $ we have that \cref{eq:lowerboundproper6} follows, thus we show that.
+We have that
+\begin{align}\label{eq:lowerboundproper1}
+    \e[\rX]
+    &=
+    \sum_{i=1}^{k_{u}-2d}\frac{k_{u}-d+1}{k_{u}-d+2-i}
+    =
+    (k_{u}-d+1)\sum_{j=d+2}^{k_{u}-d+1}\frac{1}{j}
+    \geq
+    (k_{u}-d+1)\ln{\left( \frac{k_{u}-d+2}{d+2} \right)}
+    \\
+    &\geq
+    (k_{u}-d+1)\ln{\left( \frac{k_{u}-d}{d+2} \right)}
+\end{align}
+where the first equality follows from the linearity of expectation and from the expectation of a geometric random variable with parameter $p$ being $ 1/p $, in the second equality we have shifted the index of the sum, and in the inequality we have used that $ \sum_{j=m}^{n} \frac{1}{j}\geq \int_{m}^{n+1} \frac{1}{x} dx = \ln{(\frac{n+1}{m})} $.
+Furthermore we have that
+\begin{align}\label{eq:lowerboundproper2}
+    \var\left[\rX\right]
+ =
+    \sum_{i=1}^{k_{u}-2d} \frac{1-\frac{k_{u}-d+2-i}{k_{u}-d+1} }{\left(\frac{k_{u}-d+2-i}{k_{u}-d+1}\right)^{2}}
+\leq
+    (k_{u}-d+1)^{2} \sum_{j=d+2}^{k_{u}-d+1} \frac{1}{j^{2}}
+\leq
+    (k_{u}-d+1)^{2} \int_{d+1}^{\infty} \frac{1}{x^{2}} dx
+\leq
+     \frac{(k_{u}-d+1)^{2}}{2}.
+\end{align}
+where the first equality follows from the independence of the $ \rX_{i} $s and from the variance of a geometric random variable with parameter $ p $ being $ \frac{1-p}{p^{2}} $, in the first inequality we have used that $ 1-p_{i}\leq 1 $, in the second inequality we have used that $ \sum_{j=m}^{n} \frac{1}{j^{2}}\leq \int_{m-1}^{\infty} \frac{1}{x^{2}} dx $, and in the last inequality we have used that $ \int_{a}^{\infty} \frac{1}{x^2} dx=\frac{1}{a} $ for $ a>0 $. Using Chebyshev's inequality we have that
+\begin{align*}
+    \p\left[ |\rX - \e[\rX]| \geq \sqrt{2\var\left[\rX\right]} \right]\leq \frac{1}{2},
+\end{align*}
+implying that with probability at least $ 1/2 $, it holds that
+\begin{align}\label{eq:lowerboundproper9}
+    \rX \geq \e[\rX] - \sqrt{2\var\left[\rX\right]} \geq (k_{u}-d+1) \ln{\left(\frac{k_{u}-d}{d+2} \right)} - (k_{u}-d+1)= (k_{u}-d+1) \ln{\left(\frac{k_{u}-d}{(d+2)e} \right)}.
+\end{align}
+where the second to last inequality follows from the bounds on $ \e[X] $ and $ \var[X] $ derived in \cref{eq:lowerboundproper1} and \cref{eq:lowerboundproper2}.
+Now using that
+\begin{align*}
+ k_{u}=\left \lceil \frac{d}{16\eps} \right \rceil\geq \frac{d}{16\eps} \geq \frac{3d}{64\eps}+\frac{d}{64\eps}\geq \frac{3d}{64\eps}+d
+\end{align*}
+where the last inequality follows from $ \eps\leq 1/64 e $. Now, we bound each term in the product of the last expression in \cref{eq:lowerboundproper9}
+by respectively
+\begin{align*}
+    \frac{k_{u}-d}{(d+2)e}  \geq \frac{k_{u}-d}{2de} \geq
+    \frac{3}{128 e \eps}
+\end{align*}
+where we have used in the first inequality that $ d\geq 2 $, and
+\begin{align*}
+ k_{u}-d+1 \geq \frac{3d}{64\eps}
+\end{align*}
+which implies that with probability at least $ 1/2 $, it holds that
+\begin{align*}
+    \rX \geq \frac{3d}{64\eps} \ln{\left(\frac{3}{128 e \eps}\right)}> n,
+\end{align*}
+which we concluded earlier would imply \cref{eq:lowerboundproper6}.
+
+Now for the expected loss bound in \cref{eq:Lowerboundproperleanertheorem2}, we notice that
+\begin{align}\label{eq:lowerboundproper8}
+    \e_{\vec{\rA}\sim Q}\left[\e_{\rS\sim \cD_{\vec{\rA}}^{n}}\left[ \ls^{\gamma}_{\cD_{\vec{\rA}}}(\cA(\rS))\right]\right]
+    &=
+    \e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\e_{\vec{\rA}\sim Q}\left[  \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{\rt}))(k_{u},\vec{A}_{\rt})>\gamma]\right]\right]
+    \\
+    &\geq
+    \e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\e_{\vec{\rA}\sim Q}\left[  \p_{\rt\sim \cD_{t}}[\cA(\rS(\vec{\rA}|\vec{\rt}))(k_{u},\vec{A}_{\rt})>\gamma]\right]
+    \ind\{|I_{\not \vec{\rt}}|\geq d\}\right]\nonumber
+    \\
+    &\geq
+    \frac{1}{k_{u}-d+1}
+    \e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\e_{\vec{\rA}\sim Q}\left[  |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|\right]
+    \ind\{|I_{\not \vec{\rt}}|\geq d\}\right]\nonumber
+\end{align}
+where the first equality follows from similar arguments as in \cref{eq:lowerboundproper3}, the second inequality from similar arguments as in \cref{eq:lowerboundproper7}. Now letting $ \vec{t} $ be any realization of $ \vec{\rt} $ with $ |I_{\not \vec{t}}|\geq d $, we have that
+\begin{align*}
+ &\e_{\vec{\rA}\sim Q}\left[  |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|\right]
+ \\
+ =&
+  \sum_{x\in[k_{u}]^{k_{u}-d+1-|I_{\not\vec{t}}|}}\e_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}| \bigg| \vec{\rA}_{I_{\vec{t}}}=x\right] \p_{\vec{\rA}_{I_{\vec{t}}}\sim Q_{I_{\vec{t}}}}\left[\vec{\rA}_{I_{\vec{t}}}=x\right].
+\end{align*}
+In the proof of \cref{eq:lowerboundproper4.2} we showed that for any fixed $ x\in[k_{u}]^{k_{u}-d+1-|I_{\not\vec{t}}| } $, it holds that
+\begin{align*}
+    \e_{\vec{\rA}\sim Q}\left[ |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}| \bigg| \vec{\rA}_{I_{\vec{t}}}=x\right] \geq \frac{d}{6},
+\end{align*}
+which implies that
+\begin{align*}
+    \e_{\vec{\rA}\sim Q}\left[  |\{i\in\{\vec{\rA}\}: \cA(\rS(\vec{\rA}|\vec{t}))(k_{u},i)>\gamma\}|\right] \geq \frac{d}{6}.
+\end{align*}
+Plugging this back into the expected loss bound, \cref{eq:lowerboundproper8}, we get that
+\begin{align*}
+    \e_{\vec{\rA}\sim Q}\left[\e_{\rS\sim \cD_{\vec{\rA}}^{n}}\left[ \ls^{\gamma}_{\cD_{\vec{\rA}}}(\cA(\rS))\right]\right]
+    \geq
+    \frac{1}{k_{u}-d+1}
+    \frac{d}{6}
+    \e_{\vec{\rt}\sim \cD_{t}^{n}}\left[
+    \ind\{|I_{\not \vec{\rt}}|\geq d\}\right]
+    \geq
+    \frac{d}{12(k_{u}-d+1)}
+    \geq
+    4\eps/3
+\end{align*}
+where the second to last inequality follows from \cref{eq:lowerboundproper6} saying $ \p_{\vec{\rt}\sim \cD_{t}^{n}}\left[|I_{\not \vec{\rt}}|\geq d\right]\geq 1/2, $  and the last inequality follows from $ k_{u}\leq d/(16\eps)+1 $ and $ d\geq 2 $ implying that $ k_{u}-d+1\leq d/(16\eps) $, showing the existence of a $ \vec{A}\in Q $ with the same expected loss bound over $ \rS\sim \cD_{\vec{A}}^{n} $ and completing the proof of \cref{eq:Lowerboundproperleanertheorem2} in the theorem.
+\end{proof}
+

@@ -1,0 +1,211 @@
+
+\subsection{Proof of \cref{thm:Lowerboundfiniteagg}}\label{sec:Lowerboundfiniteagg}
+
+In this section we present the proof of \cref{thm:Lowerboundfiniteagg2} which contains both a constant probability lower bound and an expectation lower bound, where the statement in \cref{thm:Lowerboundfiniteagg} follows from the latter. We now state \cref{thm:Lowerboundfiniteagg2}.
+
+
+  \begin{restatable}{theorem}{LowerboundfiniteaggTheorem}\label{thm:Lowerboundfiniteagg2}
+    For any $ \gamma\in(0,1) $ and $ d_{\gamma}\geq 2 $, there exists a hypothesis class $ \cH^{\gamma,d_{\gamma}}\subseteq [0,1]^{\cX} $ with $ \gamma $-graph dimension $ d_{\gamma} $ and $ \gamma $-OIG-dimension at most $ 3 $, such that for any finite aggregation algorithm $ \cA' $ using an interpolating aggregation rule $ r $ and any $ 0<\eps<1/32 $, there exists a realizable distribution $ \cD $ over $ \cX\times[0,1] $ such that when $ \cA' $ is given a training sequence $ \rS\sim \cD^{n} $ of size $ n\leq d_{\gamma}/(\cplacelowerintersamplecomplexity\eps) $, it holds with probability at least $ 1/16 $ that
+    \begin{align}\label{eq:theoremlowerboundinter1}
+        \ls_{\cD}^{\gamma}(\cA'(\rS)) > \eps.
+    \end{align}
+    and
+    \begin{align}\label{eq:theoremlowerboundinter2}
+        \e_{\rS\sim \cD^{n}}\left[\ls_{\cD}^{\gamma}(\cA'(\rS))\right] > 2 \eps.
+    \end{align}
+    where the distributions $ \cD $ in the two cases may be different.
+  \end{restatable}
+
+To show \cref{thm:Lowerboundfiniteagg2} we need the following anti-concentration inequality.
+
+\begin{restatable}{lemma}{reversemarkov}
+\label{lem:reversemarkov}
+    [{Reverse Markov's inequality see e.g. Lemma B.1 \cite{Shalev-Shwartz_Ben-David_2014}}]
+\label{lem:reversemarkov}
+    Let $\rX$ be a random variable that takes values in $[0, 1]$. Then, for any $a \in (0, 1)$,
+    \[
+        \p[\rX > a] \ge \frac{\e[\rX]- a}{1-a} \ge \e[\rX]- a.
+    \]
+\end{restatable}
+
+
+With the above lemma we are now ready to prove the theorem.
+
+\begin{proof}[Proof of \cref{thm:Lowerboundfiniteagg2}:]
+    We first for any $ 0<\gamma<1 $ and $ d\in\mathbb{N} $  construct a hypothesis class $ \cH^{\gamma,d} $ with $ \gamma $-graph dimension $ d $  and $ \gamma $-OIG-dimension at most $ 3 $. So let $ \gamma $ and $ d $ be fixed.
+
+For each $ A\subseteq \mathbb{N}$ with $ |A|=d $ define a unique number $ \gamma_{A}\in(\gamma,1] .$ Since there is a countably infinite number of such subsets (this can be seen by $ \{A\subseteq \mathbb{N}: |A|=d\}$ being equal to the countable union of finite sets $ \cup_{k\in \mathbb{N}} \{A\subseteq [k]: |A|=d\} $), we can always choose these numbers to be distinct, by for instance setting $ \gamma_{A}=\gamma+(1-\gamma)/l $ where $ l $ is number of $ A $ in the enumeration of $\{A\subseteq \mathbb{N}: |A|=d\} $. For each such subset $ A $, we then define a hypothesis on the input space $ \cX=\mathbb{N} $ as follows:
+    \begin{align*}
+     h_{A}(i)=\begin{cases}
+        0 &\text{if } i\in A \\
+        \gamma_{A} &\text{else}
+     \end{cases}
+    \end{align*}
+    and let $ \cH^{\gamma,d}=\cup_{A\in\{A'\subseteq \mathbb{N}: |A'|=d\} } h_{A}$.
+
+    \paragraph*{$\gamma$-graph dimension of $\cH^{\gamma,d}$.} We notice that this hypothesis class has $ \gamma $-graph dimension $ d $, as for any subset $ B\subseteq \mathbb{N} $ with $ |B|=d $, the hypothesis $ h_{B} $ witnesses the graph shattering, as it is zero on the whole set $ B $, and we can find a hypothesis that is $ 0 $ on any subset $ B' $  of $ B $ and strictly larger than $ \gamma $ else by choosing $ A'=B'\cup C $  where $ C\subseteq \mathbb{N}\backslash B $  such that $ |B'\cup C|=d $. Furthermore for a subset $ S\subseteq \mathbb{N} $ with $ |S|=d+1 $, there is no hypothesis in $ \cH^{\gamma,d} $ that can witness the graph shattering on $ S $. To see this can not happen assume such an $ h_{A} $ exists. Since we have that $ |S|=d+1 $, there exists at least one point $ i\in S $ such that $ h_{A}(i)=\gamma_{A}$, however in this case we can not have a $ h_{B} $ that satisfies $ \gamma_{A}=h_{A}(i)=h_{B}(i) $ and $|h_{A}(j),h_{B}(j)|>\gamma$ for $ j\not=i $, since the first condition, by the uniqueness of $ \gamma_{A}  $, implies  that $ B=A $, so the second condition can not hold.
+
+    \paragraph*{$\gamma$-OIG dimension of $\cH^{\gamma,d}$.} We now argue that the $ \gamma $-OIG-dimension of $ \cH^{\gamma,d} $ is at most $ 3 $.
+    To see this, consider any set of $ n \geq 3 $  points $S= \left\{  x_{1},\ldots x_{n}\right\}  $, and the $ \gamma $ one inclusion graph induced by $ S $ and $ \cH^{\gamma,d} $ which has vertex set $V= \cH^{\gamma,d}|_S=\left\{  (h(x_{1}),\ldots,h(x_{n}))| h\in \cH^{\gamma,d} \right\}  $, and edge set $ E $ where each edge is a hyperedge $ (f,i) $, containing $ v\in V $ if $ v(x_{j})=f(x_{j}) $ for all  $ j\in [n]\backslash i $. Consider any finite subgraph $ (V',E') $ of the one inclusion graph, we now show that we can orient the edges of this subgraph such that each vertex has out-degree at most $ 1 $, which by $ n\geq3 $ would imply that the $ \gamma $-OIG-dimension is at most $ 3 $ by \cref{def:OIGdimension}.
+    We claim that the orientation that given an edge $ (f,i) $ orients it towards $ v\in (f,i)$ such that $ v(i)<v'(i) $ for all other $ v'\in (f,i) $ gives an out-degree of at most $ 1 $ for each vertex in the $ \gamma $ - one inclusion graph.
+
+    To see this, we first notice that any vertex $ v\in V' $ with at least $ 2 $ non zero values is always the only element in an edge $ (f,i) $ containing $ v $, as the hypothesis $ v $ has $ 2 $ non zero values there exists a $ j\in[n]\backslash i $ such that $ f(x_{j})=v(x_{j})\not=0 $ and since the non zero values are uniquely defined by the value $ \gamma_{A} $, there can not be another hypothesis in $ \cH^{\gamma,d} $ that has the same value on $ j $ and a different value on $ i $. Thus, such a vertex will always have the edge oriented towards it, and have outdegree at most $ 0 $.
+
+    Now consider a vertex $ v\in V' $ with $ 1 $ non zero value, with the non zero value on $ x_{j} $. Similar to above we have that the value $ v(x_{j}) $ is unique for $ v $ so for any edge $ (f,i) $ with $ i\not=j $, and the edge containing $ v $,  $ v\in(f,i) $, we have that $ (f,i) $ only contains $ v $, and thus the edge is oriented towards $ v $. Thus, the only place where the edge can be oriented away from $ v $ is when $ i=j $, implying an outdegree of at most $ 1 $ for $ v $.
+
+    Finally, if there exists a vertex $ v\in V' $ with $ 0 $ non zero values, i.e. all zero, it will by the choice of the edge orientation (we are orienting towards the vertex with the smallest value on $ i $). Thus, such an vertex will have an outdegree of at most $ 0 $.
+
+    Thus we have shown that the orientation gives an outdegree of at most $ 1 $ for each vertex in the $ \gamma $ - one inclusion graph, and thus for $ n\geq 3 $ the outdegree is at most $1\leq n/3$ implying that the $ \gamma $-OIG-dimension of $ \cH^{\gamma,d} $ is at most $ 3 $.
+
+    \paragraph*{Lower bounds.} We now define a family of hard distributions and prove the claimed lower bounds on these distributions. Each distribution is indexed by a vector in the set
+    \begin{align*}
+    Q=\left\{ \vec{A}\in \{1\}\times[k_{u}]^{d-1} \mid \forall i,j\in[d], i\neq j \implies \vec{A}_{i} \neq \vec{A}_{j} \right\},
+    \end{align*}
+    where $k_u=\lceil 2d\max_{n'\leq d/(128\eps)} m(n')+d/4+1 \rceil$ is the effective universe size for the distributions. Let $\{\vec{A}\}=\{\vec{A}_1,\ldots,\vec{A}_d\}$. For $0 < \eps < 1/32$ and $\vec{A}\in Q$, we define the distribution $\cD_{\eps,\vec{A}}$ as follows:
+    \begin{align*}
+        \cD_{\eps,\vec{A}}(i,0)=
+        \begin{cases}
+            1-\cplaceloweriterdistributionconstant\eps &\text{if } i=1 \\
+            \frac{\cplaceloweriterdistributionconstant\eps}{d-1} &\text{if } i\in \{\vec{A}\}\setminus\{1\} \\
+            0 &\text{else }
+        \end{cases}
+    \end{align*}
+    We notice that this distribution is realizable by $ \cH^{\gamma,d} $, by the hypothesis $ h_{\{\vec{A}\}}$.
+    Furthermore, we notice that for any $ \vec{A}\in Q $ we have that sampling from $ \cD_{\eps,\vec{A}} $  is equivalent to sampling first a number $ \rt\in [d] $ with
+    \begin{align*}
+     \p_{\cD_{t}}[\rt=1]=1-\cplaceloweriterdistributionconstant\eps, \quad \p_{\cD_{t}}[\rt=i]=\frac{\cplaceloweriterdistributionconstant\eps}{d-1} \text{ for } i=2,\ldots,d,
+    \end{align*}
+    and then returning the sample $ (\vec{A}_{\rt},0) $.
+    For $ \vec{A}\in Q$ and $\vec{\rt}=(\rt_{1},\ldots,\rt_{n})\sim \cD_{t}^{n} $, let $ \vec{A}|\vec{\rt}=(\vec{A}_{\rt_{1}},\ldots,\vec{A}_{\rt_{n}}) $. Let $ \rS(\vec{A}|\vec{\rt})=((\vec{A}_{\rt_{1}},0),\ldots,(\vec{A}_{\rt_{n}},0)) $ be a training sequence of size $ n $ sampled i.i.d from $ \cD_{\eps,\vec{A}} $ in the equivalent way via the $ \rt_{i} $'s  i.e. $ \rt_{i} $ are i.i.d. from $ \cD_{t} $. From now on we will let $ n\leq d/(\cplacelowerintersamplecomplexity\eps) $.
+
+    Let now $ \rh_{1},\ldots \rh_{m} $ be the hypothesis produced by $ \cA' $ when given $ \rS(\vec{A}|\vec{\rt}) $ and let $ \cA'(\rS(\vec{A}|\vec{\rt}))=r(\rh_{1},\ldots,\rh_{m},x) $ be the output of the aggregation rule (the number $ m $ might be random but $ m\leq m(n)\leq \max_{n'\leq d/(128 \eps)} m(n')<\infty $ ). We have by \cref{def:finite_aggregation_algorithm} that each $ \rh_{1},\ldots,\rh_{m}\in \cH^{\gamma,d} $, implying that each hypothesis $ \rh_{j} $ is $ 0 $ on at most $ d $ points. Thus if we let $ R_{0}(\vec{A}|\vec{\rt})=\left\{  i\in\mathbb{N}| \exists j\in [k]: \rh_{j}(i)=0\right\}  $ be the region where at least one hypothesis is zero, we have that $ |R_{0}(\vec{A}|\vec{\rt})|\leq md\leq \max_{n'\leq d/(128 \eps)} m(n')d $. Furthermore since the aggregation rule $ r $ is interpolating, we have that for all points outside this region $ i\not\in R_{0}(\vec{A}|\vec{\rt}) $, it holds that $ \cA'(S(\vec{A}|\vec{\rt}))(i)>\gamma $, as all hypotheses are larger than $ \gamma $ on these points by construction of $ \cH^{\gamma,d} $. Noticing this we have that
+    \begin{align*}
+     \ls_{\cD_{\eps,\vec{A}} }(\cA'(S(\vec{A}|\vec{\rt})))&=\p_{(\rx,\ry)\sim \cD_{\eps,\vec{A}}}\left[  |\cA'(S(\vec{A}|\vec{\rt}))(\rx)-\ry|>\gamma \right]= \p_{\rt\sim \cD_{t}}\left[  \cA'(S(\vec{A}|\vec{\rt}))(\vec{A}_{\rt})>\gamma \right]
+     \\
+     &\geq \p_{\rt\sim \cD_{t}}\left[  \vec{A}_{\rt} \not\in R_{0}(\vec{A}|\vec{\rt}) \right]
+    \end{align*}
+    where we have used in the second equality that $ y=0 $ under the distribution $ \cD_{\eps,\vec{A}} $ and the equivalent way of sampling from $ \cD_{\eps,\vec{A}} $ via $ \rt $, and in the last inequality that $ \cA'(S(\vec{A}|\vec{\rt}))(i)>\gamma $ for all $ i\not\in R_{0}(\vec{A}|\vec{\rt}) $.
+    Now let's define the set of indices from from $ [d]\setminus\{1\} $ seen and not seen in $\vec{\rt}$ as
+    \begin{align*}
+    I_{\vec{\rt}}=\left\{ i\in [d]\backslash\{1\}: i\in \{\vec{\rt}\} \right\}
+    \quad \text{ and } \quad
+    I_{\not\vec{\rt}}=\left\{ i\in [d]\backslash\{1\}: i\not\in \{\vec{\rt}\} \right\}.
+    \end{align*}
+    We then furthermore have that
+    \begin{align}
+    \label{eq:lowerboundinter1}
+     \ls_{\cD_{\eps,\vec{A}} }(\cA'(S(\vec{A}|\vec{\rt}))) \geq  \p_{\rt\sim \cD_{t}}\left[  \vec{A}_{\rt} \not\in R_{0}(\vec{A}|\vec{\rt}), \rt \not\in I_{\vec{\rt}}, \rt\not=1 \right]
+    \end{align}
+    where we have used that intersection with events only makes probabilities smaller.
+    We will show that there exists a choice of $ \vec{A} $ such that the expectation of the right hand side of \cref{eq:lowerboundinter1} over the randomness of the training sequence $ \rS(\vec{A}|\vec{\rt}) $ is large,
+    \begin{align}\label{eq:lowerboundinter1.1}
+      \e_{\rS\sim \cD_{\eps,\vec{A}}^{n}}\left[\p_{\rt\sim \cD_{t}}\left[  \vec{A}_{\rt} \not\in R_{0}(\vec{A}|\vec{\rt}), \rt \not\in I_{\vec{\rt}}, \rt\not=1 \right]\right] \geq 2 \eps.
+    \end{align}
+    We notice that \cref{eq:lowerboundinter1} and \cref{eq:lowerboundinter1.1} combined gives the claim about the expected loss over the randomness of the training sequence $ \rS(\vec{A}|\vec{\rt}) $ in \cref{eq:theoremlowerboundinter2}.
+    Furthermore, we have by the definition of $ \cD_{t} $  that
+    \begin{align*}
+      \p_{\rt\sim \cD_{t}}\left[  \vec{A}_{\rt} \not\in R_{0}(\vec{A}|\vec{\rt}), \rt \not\in I_{\vec{\rt}}, \rt\not=1 \right]\leq \cplaceloweriterdistributionconstant \eps.
+    \end{align*}
+    Now by these two observations and the reverse Markov's inequality \cref{lem:reversemarkov} we have that
+    \begin{align*}
+    \p_{\rS\sim \cD_{\eps,\{\vec{A}\}}^{n}}\left[\p_{\rt\sim \cD_{t}}\left[  \vec{A}_{\rt} \not\in R_{0}(\vec{A}|\vec{\rt}), \rt \not\in I_{\vec{\rt}}, \rt\not=1 \right]> \eps\right]
+    \geq \frac{\e_{\rS\sim \cD_{\eps,\vec{A}}^{n}}\left[\p_{\rt\sim \cD_{t}}\left[  \vec{A}_{\rt} \not\in R_{0}(\vec{A}|\vec{\rt}), \rt \not\in I_{\vec{\rt}}, \rt\not=1 \right]\right]
+    -\eps}{\cplaceloweriterdistributionconstant \eps},
+    \end{align*}
+    where we before applying \cref{lem:reversemarkov} have normalized by $ \cplaceloweriterdistributionconstant \eps $ since the random variable inside the probability is upper bounded by this value.
+    This combined with the lower bound in \cref{eq:lowerboundinter1} and \cref{eq:lowerboundinter1.1} implies that with probability at least $ 1/16 $, the loss $ \ls_{\cD_{\eps,\vec{A}} }(\cA'(S(\vec{A}|\vec{\rt})))> \eps $, giving the claim in \cref{eq:theoremlowerboundinter1}.
+
+    We now prove that there exists $\vec{A}\in Q$ which satisfies \cref{eq:lowerboundinter1.1}.
+    We first notice that $ R_{0}(\vec{A},\vec{\rt}) $ and $ I_{\vec{\rt}} $ only depend on the randomness of the training sequence $ \rS(\vec{A}|\vec{\rt}) $ via $ \vec{\rt} $, so we have that
+    \begin{align}\label{eq:lowerboundinter1.2}
+     \e_{\rS\sim \cD_{\eps,\vec{A}}^{n}}\left[\p_{\rt\sim \cD_{t}}\left[  \vec{A}_{\rt} \not\in R_{0}(\vec{A}|\vec{\rt}), \rt \not\in I_{\vec{\rt}}, \rt\not=1 \right]\right]
+     =\e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\p_{\rt\sim \cD_{t}}\left[  \vec{A}_{\rt} \not\in R_{0}(\vec{A}|\vec{\rt}), \rt \not\in I_{\vec{\rt}}, \rt\not=1 \right]\right]
+    \end{align}
+    so it suffices to bound the right hand side.
+    We notice that
+    \begin{align*}
+    \e_{\vec{\rt}\sim \cD_{t}^{n}}[|I_{\vec{\rt}}|]\leq
+     \e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\sum_{i=1}^{n} \ind\{\rt_{i}\in[d]\backslash \{1\}\}\right]=\sum_{i=1}^{n}\p_{\rt_{i}\sim \cD_{t}}\left[  \rt_{i}\in [d]\backslash \{1\}  \right]=\cplaceloweriterdistributionconstant n \eps \leq d/8.
+    \end{align*}
+    where we in the first inequality have used that $ I_{\vec{\rt}}=\left\{ i\in [d]\backslash\{1\}: \exists j\in[n]: \rt_j = i \right\}  $, so it is at most the number of $ \rt_{j} $ that are in $ [d]\backslash \{1\} $, and in the last inequality we have used the assumption that $ n\leq d/(\cplacelowerintersamplecomplexity \eps) $.
+    By Markov's inequality we then have that
+    \begin{align*}
+        \p\left[  |I_{\vec{\rt}}|\geq d/4 \right]\leq\frac{1}{\cplaceloweriterprob }.
+    \end{align*}
+    Let $ E(\vec{\rt}) $ denote the event that $ |I_{\vec{\rt}}|< d/4 $, which happens with probability at least $ 1/2 $.
+    Let $ \rvecA $ be drawn uniformly at random from $ Q$ (we will denote this $ \rvecA \sim Q $ ). By taking expectation over the right hand side of \cref{eq:lowerboundinter1.2} with respect to $ \rvecA $ we get that
+    \begin{align}\label{eq:lowerboundinter2}
+     &\e_{\rvecA\sim Q}\left[\e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\p_{\rt\sim \cD_{t}}\left[  \rvecA_{\rt} \not\in R_{0}(\rvecA|\vec{\rt}), \rt \not\in I_{\vec{\rt}}, \rt\not=1 \right]\right]\right]\nonumber
+     \\
+     =
+     &\e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\e_{\rt\sim \cD_{t}}\left[\e_{\rvecA\sim Q}\left[   \ind\{  \rvecA_{\rt}  \not\in R_{0}(\rvecA|\vec{\rt})\}  \ind\{\rt \not\in I_{\vec{\rt}}, \rt\not=1\} \right]\right]\right]\nonumber
+     \\
+     =
+     &\e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\e_{\rt\sim \cD_{t}}\left[\e_{\rvecA\sim Q}\left[   \ind\{  \rvecA_{\rt}  \not\in R_{0}(\rvecA|\vec{\rt})\}   \right] \ind\{\rt \not\in I_{\vec{\rt}}, \rt\not=1\} \right]\right]\nonumber
+     \\
+     \geq
+     &\e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\e_{\rt\sim \cD_{t}}\left[\e_{\rvecA\sim Q}\left[   \ind\{  \rvecA_{\rt}  \not\in R_{0}(\rvecA|\vec{\rt})\}   \right] \ind\{\rt \not\in I_{\vec{\rt}}, \rt\not=1\} \right] \ind\{E(\vec{\rt})\}\right]
+    \end{align}
+    where the first equality follows from reordering expectations(which can be done since the random variables are independent) and we have written the probability as an expectation over indicators, in the second equality we have moved indicators not depending on $ \rvecA $ outside the expectation over $ \rvecA $, and in the last inequality we have intersected with the event $ E(\vec{\rt}) $, which only makes the expectation smaller. Now consider any realization $ \vec{t} $ of $ \vec{\rt} $ where the event $ E(\vec{\rt}) $ holds, and a realization $ t $  of $ \rt $ such that $ \rt\not\in I_{\vec{\rt}} $ and $ \rt\not=1 $, given such realizations $ \vec{t} $ and $ t $, we will show that
+    \begin{align*}
+      \e_{\rvecA\sim Q}\left[   \ind\{  \rvecA_{t}  \not\in R_{0}(\rvecA|\vec{t})\}   \right]=\p_{\rvecA\sim Q}\left[   \rvecA_{t}  \not\in R_{0}(\rvecA|\vec{t})   \right] \geq \frac{1}{2}
+    \end{align*}
+    which combined with \cref{eq:lowerboundinter2} implies that
+    \begin{align*}
+          \e_{\rvecA\sim Q}\left[\e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\p_{\rt\sim \cD_{t}}\left[  \vec{A}_{\rt} \not\in R_{0}(\vec{A}|\vec{\rt}), \rt \not\in I_{\vec{\rt}}, \rt\not=1 \right]\right]\right]
+          \geq
+         \frac{1}{2} \e_{\vec{\rt}\sim \cD_{t}^{n}}\left[ \p_{\rt\sim \cD_{t}}[\rt\not\in I_{\vec{\rt}}, \rt\not=1]\ind\{E(\vec{\rt})\}\right].\nonumber
+    \end{align*}
+    By using that for any realization $ \vec{t} $ of $ \vec{\rt} $ such that the event $ E(\vec{\rt}) $ holds, it holds that
+    \begin{align*}
+        \p_{\rt\sim \cD_{t}}[\rt\not\in I_{\vec{t}}, \rt\not=1]
+        \geq
+        \sum_{i=2}^{d} \p_{\rt\sim \cD_{t}}[\rt=i]\ind\{i\not\in I_{\vec{t}}\}
+        &=\frac{\cplaceloweriterdistributionconstant\eps}{d-1}  \sum_{i=2}^{d} \ind\{i\not\in I_{\vec{t}}\}\\
+        &=
+        \frac{\cplaceloweriterdistributionconstant\eps}{d-1} (d-1-|I_{\vec{t}}|)
+        >
+        \cplaceloweriterdistributionconstant \eps\left(1-\frac{d}{4(d-1)}\right)
+        \geq
+        8\eps,
+    \end{align*}
+    where the last inequality follows from the event $ E(\vec{t}) $ holding implies $ |I_{\vec{t}}| < d/4 $ and the assumption that $ d\geq 2 $ implying that $ d/(d-1)\leq 2 $ . Combining this with us previously concluding that the event $ E(\vec{\rt}) $ holds with probability at least $ 1/2 $, we then have that
+    \begin{align*}
+    \e_{\vec{\rt}\sim \cD_{t}^{n}}\left[\e_{\rt\sim \cD_{t}}\left[\e_{\rvecA\sim Q}\left[   \ind\{  \rvecA_{\rt}  \not\in R_{0}(\rvecA|\vec{\rt})\}  \ind\{\rt \not\in I_{\vec{\rt}}, \rt\not=1\} \right]\right]\right] \geq \frac{1}{2}(8\eps)\frac{1}{2} = 2\eps.
+    \end{align*}
+    which concludes the claim in \cref{eq:lowerboundinter1.1}. Thus what remains is to show that for any realization $ \vec{t} $ of $ \vec{\rt} $ where the event $ E(\vec{\rt}) $ holds, and a realization $ t $  of $ \rt $ such that $ \rt\not\in I_{\vec{\rt}} $ and $ \rt\not=1 $, it holds that
+    \begin{align}\label{eq:lowerboundinter3}
+      \p_{\rvecA\sim Q}\left[   \rvecA_{t}  \not\in R_{0}(\rvecA|\vec{t})   \right] \geq \frac{1}{2}.
+    \end{align}
+    To see this, let $ \vec{\rA}_{I_{\vec{t}}}= (\vec{\rA}_{(I_{\vec{t}})_{1}},\ldots,\vec{\rA}_{(I_{\vec{t}})_{|I_{\vec{t}}|}}) $ be the subvector of $ \vec{\rA} $ consisting of indices from $ I_{\vec{t}} $ and let $ \vec{\rA}_{ I_{\not\vec{t}}}= (\vec{\rA}_{(I_{\not\vec{t}})_{1}},\ldots,\vec{\rA}_{(I_{\not\vec{t}})_{|I_{\not\vec{t}}|}}) $ be the subvector of $ \vec{\rA} $ consisting of indices from $ I_{\not\vec{t}} $. Now by the law of total expectation we have that
+    \begin{align}\label{eq:lowerboundinter4}
+        \p_{\rvecA\sim Q}\left[   \rvecA_{t}  \not\in R_{0}(\rvecA|\vec{t})   \right]
+        =
+        \sum_{x\in [k_{u}]^{|I_{\vec{t}}|}}
+        \p_{\rvecA\sim Q}\left[   \rvecA_{t}  \not\in R_{0}(\rvecA|\vec{t})   | \rvecA_{ I_{\vec{t}}} =x\right]
+        \p_{\rvecA_{ I_{\vec{t}}}\sim Q_{I_{\vec{t}}}}\left[\rvecA_{ I_{\vec{t}}} =x\right],
+    \end{align}
+
+    where $ Q_{I_{\vec{t}}} $ is the distribution over $ \vec{\rA}_{I_{\vec{t}}} $ induced by $ \vec{\rA} $ having the uniform distribution on $ Q $. We will show that for any fixed $ x\in [k_{u}]^{|I_{\vec{t}}|} $, it holds that
+    \begin{align}\label{eq:lowerboundinter5}
+        \p_{\rvecA\sim Q}\left[   \rvecA_{t}  \not\in R_{0}(\rvecA|\vec{t})   | \rvecA_{ I_{\vec{t}}} =x\right] \geq \frac{1}{2}
+    \end{align}
+    which will give \cref{eq:lowerboundinter3}, by plugging this back into \cref{eq:lowerboundinter4}.
+
+    Now for any fixed $ x\in [k_{u}]^{|I_{\vec{t}}|} $, we have that $ R_{0}(\rvecA|\vec{t}) $ is fixed since $ R_{0}(\rvecA|\vec{t}) $ only depends on the values of $ \rvecA $ on the indices in $ I_{\vec{t}} $ and $ \rvecA_{1} $ if $ 1 \in \vec{t} $. Furthermore, since $ t\not\in I_{\vec{t}} $ and $ t\not=1 $, and that the values of $\rvecA_{I_{\not\vec{t}}} $ conditioned on $\rvecA_{ I_{\vec{t}}}$ is uniform over $ [k_{u}]\backslash (\{\text{values in } x\}\cup \{1\}) $, we have that $ \rvecA_{t} $ is drawn uniformly at random from $ [k_{u}]\backslash (\{\text{values in } x\}\cup \{1\}) $, which has size $ k_{u}-|I_{\vec{t}}|-1 $. We thus have that the probability that $ \rvecA_{t} $ falls outside region $R_{0}(\rvecA|\vec{t})$ is at least
+    \begin{align*}
+        \p_{\rvecA\sim Q}\left[   \rvecA_{t}  \not\in R_{0}(\rvecA|\vec{t})   | \rvecA_{ I_{\vec{t}}} =x\right]
+        \geq&
+        \frac{k_{u} - |I_{\vec{t}}|-1-|R_{0}(\rvecA|\vec{t})|}{k_{u} - |I_{\vec{t}}|-1}
+        \geq
+        1- \frac{\max_{n'\leq d/(128 \eps)} m(n')d}{k_{u} - |I_{\vec{t}}|-1}
+        \\
+        \geq&
+        1- \frac{\max_{n'\leq d/(128 \eps)} m(n')d}{k_{u}-d/4-1}
+        \geq \frac{1}{2}
+    \end{align*}
+    where  we in the second inequality have used that the region $ R_{0}(\rvecA|\vec{t}) $ has size at most $ md\leq \max_{n'\leq d/(128 \eps)} m(n')d $, the third inequality follows from that $|I_{\vec{t}}|< d/4 $, under the event $ E(\vec{t}) $, and the last inequality follows from the choice of $ k_{u}= \lceil 2\max_{n'\leq d/(128 \eps)} m(n')d+ d/4 +1 \rceil$, which show \cref{eq:lowerboundinter5} and concludes the proof.
+
+\end{proof}
+
+

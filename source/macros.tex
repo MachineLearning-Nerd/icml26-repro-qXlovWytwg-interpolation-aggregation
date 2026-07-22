@@ -1,0 +1,84 @@
+
+\usepackage{amsmath,amsthm,amssymb,amsbsy}
+\usepackage{mathtools,xspace}
+\usepackage{thmtools}
+\usepackage{thm-restate}
+\usepackage{dsfont}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathds{1}}
+\newcommand{\cplace}{\frac{1}{4}}
+\newcommand{\cplacelowerintersamplecomplexity}{128}
+\newcommand{\cplacet}{C_{\mathrm{del}}}
+\newcommand{\cplacef}{16}
+\newcommand{\cplaceloweriterdistributionconstant}{16}
+\newcommand{\cplaceps}{C_{\mathrm{PL}}}
+\newcommand{\cplaceprob}{2}
+\newcommand{\cplaceloweriterprob}{2}
+
+\newcommand{\cplacelowerbound}{\frac{1}{2}}
+\DeclareMathOperator{\ls}{\mathcal{L}}
+\DeclareMathOperator{\err}{\mathit{err}}
+\DeclareMathOperator*{\e}{\mathbb{E}}
+\DeclareMathOperator*{\p}{\mathbb{P}}
+\DeclareMathOperator*{\signtoone}{\mathit{sign_{0 \rightarrow 1}}}
+\DeclareMathOperator*{\sign}{\mathit{sign}}
+\DeclareMathOperator{\traj}{\mathit{traj}}
+\DeclareMathOperator*{\subsetc}{\mathit{\subset_{c}}}
+\DeclareMathOperator{\uni}{\textit{Uni}}
+\DeclareMathOperator*{\argmin}{\textit{argmin}}
+\DeclareMathOperator*{\argmax}{\textnormal{argmax}}
+\DeclareMathOperator{\corr}{\textit{cor}}
+\DeclareMathOperator*{\median}{\textit{median}}
+\DeclareMathOperator*{\var}{\mathbb{V}ar}
+\newcommand{\rvecA}{\vec{\rA}}
+\newcommand{\Ln}{\textnormal{Ln}}
+\newcommand{\er}{\textnormal{er}}
+
+
+
+\makeatletter
+\newcommand{\alphacmd@factory}[1]{}
+\newcounter{alphacmdcounter}
+\newcommand{\GenerateAlphabetCmds}[2]{%
+    \renewcommand{\alphacmd@factory}[1]{%
+        \expandafter\providecommand\csname #1##1\endcsname{{#2{##1}}}%
+    }
+    \setcounter{alphacmdcounter}{0}
+    \loop
+        \stepcounter{alphacmdcounter}
+        \edef\alphacmd@ID{\@Alph\c@alphacmdcounter}
+        \expandafter\alphacmd@factory\alphacmd@ID
+    \ifnum\thealphacmdcounter<26
+    \repeat
+}
+\newcommand{\GenerateAlphabetCmdsLower}[2]{%
+    \renewcommand{\alphacmd@factory}[1]{%
+        \expandafter\providecommand\csname #1##1\endcsname{{#2{##1}}}%
+    }
+    \setcounter{alphacmdcounter}{0}
+    \loop
+        \stepcounter{alphacmdcounter}
+        \edef\alphacmd@ID{\@alph\c@alphacmdcounter}
+        \expandafter\alphacmd@factory\alphacmd@ID
+    \ifnum\thealphacmdcounter<26
+    \repeat
+}
+\makeatother
+
+
+\GenerateAlphabetCmds{c}{\mathcal}
+\GenerateAlphabetCmdsLower{c}{\mathcal}
+
+
+\GenerateAlphabetCmds{r}{\mathbf}
+\GenerateAlphabetCmdsLower{r}{\mathbf}
+
+\newcounter{savedequation}
+\newenvironment{restatmark}{%
+    \setcounter{savedequation}{\value{equation}}%
+    \renewcommand{\theequation}{\textup{$\star$}}%
+    \setcounter{equation}{0}%
+}{%
+    \setcounter{equation}{\value{savedequation}}%
+}
