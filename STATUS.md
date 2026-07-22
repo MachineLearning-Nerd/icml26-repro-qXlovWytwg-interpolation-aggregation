@@ -1,6 +1,6 @@
 # Status — qXlovWytwg
 
-Current step: local gate passed; public GitHub repository pushed.
+Current step: publication queued for the shared Hugging Face drain.
 
 The source contains all six anchored claims with full construction/proof text:
 gamma-graph dimension, proper aggregation lower bound, finite interpolating
@@ -23,5 +23,8 @@ tests, and an explicit scope/cost conclusion.
 
 FULL_GATE_READY: qXlovWytwg
 
-Next: atomically enqueue through the canonical shared Hugging Face backlog;
-the shared drain exclusively owns Space publication and readback.
+The gate-complete project is atomically queued in
+`icml-2026-reproduction-challenge/scripts/backlog.json`. The shared drain
+exclusively owns Space creation, artifact upload, and public readback.
+
+Next: await shared-drain publication/readback; no direct HF publish is allowed.
