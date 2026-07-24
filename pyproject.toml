@@ -1,0 +1,14 @@
+[project]
+name = "icml26-repro-qxlovwytwg-interpolation-aggregation"
+version = "0.2.0"
+description = "Clean-room reproduction of arXiv:2605.29819 (Interpolation and Aggregation in Regression)."
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "sympy>=1.13",
+    "matplotlib>=3.8",
+]
+
+[tool.uv]
+package = false
