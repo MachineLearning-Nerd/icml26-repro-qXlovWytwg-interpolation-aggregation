@@ -53,7 +53,8 @@ def build(out: Path) -> None:
         checks_by_claim.setdefault(c["claim"], []).append(c)
 
     # ---------------- index ----------------
-    write(out, "index", "Repro - Interpolation and Aggregation in Regression", [
+    # index is a flat file pages/index.md (trackio convention)
+    idx_cells = [
         cell("Headline result",
              "All six claims of arXiv:2605.29819 are **VERIFIED** by an independent "
              "symbolic reconstruction of each proof's inequality chain, exhaustive "
@@ -74,10 +75,12 @@ def build(out: Path) -> None:
              "visibility matrix. Each claim page states the exact theorem, assumptions, "
              "and quantifiers, then shows the symbolic derivation, the Monte-Carlo sweep, "
              "the independent-checker output, and the negative control. The earlier "
-             "finite-certificate pages are retained below each as "
+             "finite-certificate content is retained within each claim page under "
              "*Historical rejected baseline*.", "idx2"),
         cell("Provenance", provenance(), "idx3"),
-    ])
+    ]
+    (out / "pages").mkdir(parents=True, exist_ok=True)
+    (out / "pages" / "index.md").write_text(page("Repro - Interpolation and Aggregation in Regression", idx_cells))
 
     # ---------------- rigorous overview ----------------
     c2rows = mc["C2"]["rows"]
@@ -347,7 +350,7 @@ def build_logbook_json(out: Path) -> None:
         "emoji": "📊", "space_id": "DineshAI/qXlovWytwg", "paper": "2605.29819",
         "tags": ["icml2026-repro", "paper-qXlovWytwg"],
         "updated_at": "2026-07-24T16:00:00+00:00",
-        "root": {"slug": "index", "title": pages[0][1], "file": "pages/index/page.md",
+        "root": {"slug": "index", "title": pages[0][1], "file": "pages/index.md",
                  "children": children},
     }
     (out / "logbook.json").write_text(json.dumps(tree, indent=2) + "\n")
