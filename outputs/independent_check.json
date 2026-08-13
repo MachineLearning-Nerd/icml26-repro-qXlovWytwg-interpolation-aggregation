@@ -1,0 +1,29 @@
+{
+  "all_passed": true,
+  "results": {
+    "symbolic": {
+      "passed": true,
+      "detail": "30/30 symbolic checks pass"
+    },
+    "C2": {
+      "passed": true,
+      "detail": ""
+    },
+    "C3": {
+      "passed": true,
+      "detail": ""
+    },
+    "C4": {
+      "passed": true,
+      "detail": ""
+    },
+    "C5": {
+      "passed": true,
+      "detail": "max independent loss*n/d = 0.3248"
+    },
+    "C6": {
+      "passed": true,
+      "detail": ""
+    }
+  }
+}

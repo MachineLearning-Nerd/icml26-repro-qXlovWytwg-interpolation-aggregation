@@ -1,0 +1,378 @@
+{
+  "checks": [
+    {
+      "claim": "C1",
+      "detail": "constructed H^(0.4,2) has gamma-graph dim 2 (want 2)",
+      "evidence": {
+        "computed_dim": 2,
+        "d_target": 2,
+        "num_hypotheses": 6,
+        "universe": 4
+      },
+      "name": "gamma_graph_dim_equals_d(d=2)",
+      "passed": true
+    },
+    {
+      "claim": "C1",
+      "detail": "constructed H^(0.4,3) has gamma-graph dim 3 (want 3)",
+      "evidence": {
+        "computed_dim": 3,
+        "d_target": 3,
+        "num_hypotheses": 20,
+        "universe": 6
+      },
+      "name": "gamma_graph_dim_equals_d(d=3)",
+      "passed": true
+    },
+    {
+      "claim": "C1",
+      "detail": "constructed H^(0.4,4) has gamma-graph dim 4 (want 4)",
+      "evidence": {
+        "computed_dim": 4,
+        "d_target": 4,
+        "num_hypotheses": 70,
+        "universe": 8
+      },
+      "name": "gamma_graph_dim_equals_d(d=4)",
+      "passed": true
+    },
+    {
+      "claim": "C1",
+      "detail": "witness all-zero on 4 pts realises all 2^4 patterns",
+      "evidence": {
+        "d": 4,
+        "patterns": 16,
+        "shattered": true
+      },
+      "name": "all_2^d_patterns_realisable",
+      "passed": true
+    },
+    {
+      "claim": "C1",
+      "detail": "gamma-graph dim stays 4 when searching up to d+1=5",
+      "evidence": {
+        "d": 4,
+        "no_super_shattering": true
+      },
+      "name": "no_(d+1)_set_shattered",
+      "passed": true
+    },
+    {
+      "claim": "C2",
+      "detail": "E[X]=4 n eps; at n=d/(32eps) equals d/8 exactly",
+      "evidence": {
+        "EX": "4*eps*n",
+        "at_n_boundary": "d/8"
+      },
+      "name": "EX_le_d_over_8",
+      "passed": true
+    },
+    {
+      "claim": "C2",
+      "detail": "Markov: P[X>=d/4] <= 1/2, so P[good event] >= 1/2",
+      "evidence": {
+        "P_bad_upper": "1/2",
+        "P_good_lower": "1/2"
+      },
+      "name": "markov_P_event_ge_half",
+      "passed": true
+    },
+    {
+      "claim": "C2",
+      "detail": "4(1-d/(4(d-1))) = (3*d - 4)/(d - 1) >= 2 for all d>=2 (min=2 at d=2)",
+      "evidence": {
+        "coefficient": "(3*d - 4)/(d - 1)",
+        "minimum": "2",
+        "values_d2_d7": {
+          "2": "2",
+          "3": "5/2",
+          "4": "8/3",
+          "5": "11/4",
+          "6": "14/5",
+          "7": "17/6"
+        }
+      },
+      "name": "loss_on_event_ge_2eps",
+      "passed": "True"
+    },
+    {
+      "claim": "C2",
+      "detail": "E[loss] >= P[event]*loss|event >= (1/2)(2 eps) = eps",
+      "evidence": {
+        "lower_bound": "eps"
+      },
+      "name": "Eloss_ge_eps",
+      "passed": true
+    },
+    {
+      "claim": "C2",
+      "detail": "exact E[loss]/eps = 4(1-4eps/(d-1))^n > 1 for all tested (d,eps,n); worst ratio=2.4 at (2, 0.1, 1)",
+      "evidence": {
+        "domain": "d in {2..256}, eps in {1e-1..1e-4,1/32,1/64}, n<=d/(32eps)",
+        "failures": [],
+        "worst_params": [
+          2,
+          0.1,
+          1
+        ],
+        "worst_ratio": "2.4"
+      },
+      "name": "exact_missing_mass_exceeds_eps",
+      "passed": true
+    },
+    {
+      "claim": "C3",
+      "detail": "H^(0.4,2): gamma-graph dim=2 (want 2), OIG<=3: True",
+      "evidence": {
+        "d_target": 2,
+        "gamma_graph_dim": 2,
+        "oig_le_3": true
+      },
+      "name": "dims_H_gammad(d=2)",
+      "passed": true
+    },
+    {
+      "claim": "C3",
+      "detail": "H^(0.4,3): gamma-graph dim=3 (want 3), OIG<=3: True",
+      "evidence": {
+        "d_target": 3,
+        "gamma_graph_dim": 3,
+        "oig_le_3": true
+      },
+      "name": "dims_H_gammad(d=3)",
+      "passed": true
+    },
+    {
+      "claim": "C3",
+      "detail": "16(1-d/(4(d-1)))=4*(3*d - 4)/(d - 1) >= 8 for d>=2 (min=8 at d=2)",
+      "evidence": {
+        "coefficient": "4*(3*d - 4)/(d - 1)",
+        "min_at_d2": "8"
+      },
+      "name": "missing_mass_term_ge_8eps",
+      "passed": "True"
+    },
+    {
+      "claim": "C3",
+      "detail": "k_u=ceil(2 m* d + d/4 + 1) => cond. prob >= 1 - (m* d)/(2 m* d) = 1/2",
+      "evidence": {
+        "conditional_lower_bound": "1/2"
+      },
+      "name": "k_u_choice_gives_half",
+      "passed": true
+    },
+    {
+      "claim": "C3",
+      "detail": "E[loss] >= (1/2)(1/2)(8 eps) = 2 eps  (> eps, as claimed)",
+      "evidence": {
+        "lower_bound_coeff": "2"
+      },
+      "name": "Eloss_ge_2eps",
+      "passed": true
+    },
+    {
+      "claim": "C3",
+      "detail": "finite-agg needs ~10/eps, general learner O~(1/eps): gap ~10",
+      "evidence": {
+        "d_gamma": 10,
+        "gap_factor": 10
+      },
+      "name": "separation_ratio_d=10",
+      "passed": true
+    },
+    {
+      "claim": "C3",
+      "detail": "finite-agg needs ~100/eps, general learner O~(1/eps): gap ~100",
+      "evidence": {
+        "d_gamma": 100,
+        "gap_factor": 100
+      },
+      "name": "separation_ratio_d=100",
+      "passed": true
+    },
+    {
+      "claim": "C3",
+      "detail": "finite-agg needs ~1000/eps, general learner O~(1/eps): gap ~1000",
+      "evidence": {
+        "d_gamma": 1000,
+        "gap_factor": 1000
+      },
+      "name": "separation_ratio_d=1000",
+      "passed": true
+    },
+    {
+      "claim": "C4",
+      "detail": "perfect-square k_u satisfying the source inequality exists for all 18 (n',m*,eps) cases",
+      "evidence": {
+        "cases": [
+          {
+            "eps": 0.1,
+            "feasible": true,
+            "ku": 19321,
+            "ku_i": 139,
+            "lhs": "0.95015786",
+            "m_star": 2,
+            "n_prime": 5,
+            "required": 0.95
+          },
+          {
+            "eps": 0.01,
+            "feasible": true,
+            "ku": 1957201,
+            "ku_i": 1399,
+            "lhs": "0.99500154",
+            "m_star": 2,
+            "n_prime": 5,
+            "required": 0.995
+          },
+          {
+            "eps": 0.001,
+            "feasible": true,
+            "ku": 195972001,
+            "ku_i": 13999,
+            "lhs": "0.99950002",
+            "m_star": 2,
+            "n_prime": 5,
+            "required": 0.9995
+          },
+          {
+            "eps": 0.1,
+            "feasible": true,
+            "ku": 66049,
+            "ku_i": 257,
+            "lhs": "0.95002195",
+            "m_star": 8,
+            "n_prime": 5,
+            "required": 0.95
+          }
+        ],
+        "num_cases": 18
+      },
+      "name": "ku_solution_exists",
+      "passed": true
+    },
+    {
+      "claim": "C4",
+      "detail": "loss >= 1 - eps/2 > 1 - eps; no finite interpolating aggregation achieves non-trivial loss regardless of n",
+      "evidence": {
+        "constant_prob_lower": "1 - eps",
+        "expected_loss_lower": "1 - eps/2"
+      },
+      "name": "loss_ge_one_minus_eps",
+      "passed": true
+    },
+    {
+      "claim": "C4",
+      "detail": "split-space class: each h_{k,A} non-zero on exactly one block with a unique value -> identical OIG<=3 orientation argument (exhaustively verified structurally in C3)",
+      "evidence": {
+        "oig_dimension": "<= 3",
+        "structural_basis": "unique-value + <=1 nonzero block"
+      },
+      "name": "split_space_oig_le_3",
+      "passed": true
+    },
+    {
+      "claim": "C5",
+      "detail": "P[>=2 of 3 miss] = 3q^2(1-q)+q^3 = q^2(3-2q)  (=-2*q**3 + 3*q**2)",
+      "evidence": {
+        "identity": "-2*q**3 + 3*q**2"
+      },
+      "name": "median_identity",
+      "passed": true
+    },
+    {
+      "claim": "C5",
+      "detail": "3q^2 - q^2(3-2q) = 2q^3 >= 0, so median-miss <= 3q^2 (pair union bound)",
+      "evidence": {
+        "slack": "2*q**3"
+      },
+      "name": "union_bound_pair",
+      "passed": true
+    },
+    {
+      "claim": "C5",
+      "detail": "84(Ln^2(C1 e)/C1 + ln^2 2/C1) < 1 for C1=8644 (lhs=0.9891)",
+      "evidence": {
+        "C1": 8643.884750301333,
+        "lhs_at_C1": 0.9890517205969929,
+        "required": "< 1"
+      },
+      "name": "contradiction_constant_exists",
+      "passed": true
+    },
+    {
+      "claim": "C5",
+      "detail": "sum_{i>=1} i^2/2^i = 6  => E[loss] <= 12 C1 d_gamma/n * 6 ... = 72 C1 d_gamma/n",
+      "evidence": {
+        "rate": "O(d_gamma/n) with constant 72*C1",
+        "series_value": "6"
+      },
+      "name": "sum_i2_over_2i_equals_6",
+      "passed": true
+    },
+    {
+      "claim": "C5",
+      "detail": "single-interpolator bound depends on Ln^2(2 e n/d_gamma), improving Attias'23 Ln^2(n) -- necessary for the O(d_gamma/n) median rate",
+      "evidence": {
+        "improved_term": "Ln^2(2 e n / d_gamma)",
+        "prior_term": "Ln^2(n)"
+      },
+      "name": "improved_interpolator_bound_form",
+      "passed": true
+    },
+    {
+      "claim": "C6",
+      "detail": "sum_{j=m}^n 1/j >= ln((n+1)/m) (left sum of decreasing 1/x); verified on (m,n) in {(3,10),(4,20),(5,100),(10,1000)}",
+      "evidence": {
+        "identity": "sum 1/j >= ln((n+1)/m)",
+        "verified_cases": 4
+      },
+      "name": "coupon_E_bound_integral",
+      "passed": true
+    },
+    {
+      "claim": "C6",
+      "detail": "sum_{j>=m} 1/j^2 <= 1/(m-1); with m=d+2 gives Var[X] <= (k_u-d+1)^2/2",
+      "evidence": {
+        "identity": "sum_{j>=m} 1/j^2 <= 1/(m-1)",
+        "verified": 4
+      },
+      "name": "variance_sum_bound",
+      "passed": true
+    },
+    {
+      "claim": "C6",
+      "detail": "E[X]-sqrt(2Var) > n=(d/32eps)ln(1/(64e eps)) for all tested (d,eps); min ratio lhs/n = 2.1601",
+      "evidence": {
+        "domain": "d in {2..128}, eps in {1e-2..1e-6} < 1/(64e)",
+        "failures": [],
+        "min_ratio_lhs_over_n": "2.16012"
+      },
+      "name": "coupon_exceeds_n_bound",
+      "passed": true
+    },
+    {
+      "claim": "C6",
+      "detail": "proper/median ratio ln(1/(64 e eps))/32 grows 0.055 -> 3.44 as eps: 1e-3 -> 1e-50 (unbounded, strictly worse; all eps < 1/(64e))",
+      "evidence": {
+        "eps_grid": [
+          0.001,
+          1e-05,
+          1e-10,
+          1e-20,
+          1e-50
+        ],
+        "ratios": [
+          0.05465225611320204,
+          0.19856382442532988,
+          0.5583427452056495,
+          1.2779005867662887,
+          3.4365741114482065
+        ],
+        "strictly_increasing": true
+      },
+      "name": "log_factor_grows_unbounded",
+      "passed": true
+    }
+  ]
+}
