@@ -9,8 +9,11 @@ Regression: Optimal Sample Complexity* (arXiv:2605.29819) answers this with a
 single complexity measure — the **γ-graph dimension** `d_γ` — and proves that the
 simple act of **taking the median of three interpolators** is simultaneously
 optimal and strictly better than any *proper* learner. This reproduction verifies
-all six anchored claims not at one toy point but across the theorems' full stated
-parameter domains.
+all six anchored claims with a source-grounded symbolic/exhaustive audit and
+finite corroboration across the tested theorem parameter domains. The six
+scoped contracts pass; the paper-level result remains **INCONCLUSIVE** because
+finite computation and symbolic proof-algebra reconstruction are not a
+foundational proof of universal asymptotic theorems.
 
 ![Optimal sample complexity: aggregation matches the lower bound](images/headline_optimal.png)
 
@@ -28,9 +31,10 @@ what makes a faithful reproduction possible without author code. We reconstruct
 each construction from the LaTeX proof text (`source/`) and verify it by three
 independent routes:
 
-1. **Symbolic derivation** — each numbered inequality is re-derived with SymPy and
-   checked to hold over the *entire* stated domain `(d_γ, ε, n)`, not at a single
-   point. Transcendental steps use 50-digit `mpmath` interval bounds.
+1. **Symbolic derivation** — each numbered inequality in the reconstructed proof
+   chain is re-derived with SymPy and checked over the stated symbolic domain or
+   the explicit finite test grid. Transcendental steps use 50-digit `mpmath`
+   interval bounds.
 2. **Exhaustive combinatorial verification** — the constructed classes are built
    and their γ-graph / γ-OIG dimensions computed by brute force over all subsets
    and bit-patterns.
@@ -98,32 +102,50 @@ We verify the expectation bound `Σ1/j ≥ ln((n+1)/m)` and variance bound
 
 | Claim | Theorem | Route | Observed | Assessment |
 |---|---|---|---|---|
-| C1 | Def 3.1/3.2 γ-graph dim | exhaustive | dim = d exactly, OIG ≤ 3 | **VERIFIED** |
-| C2 | Thm 3.5 Ω(d_γ/ε) proper | symbolic + MC | E[loss] > ε, all 12 configs; matches closed form | **VERIFIED** |
-| C3 | Thm 3.8 finite-agg separation | exhaustive + symbolic | loss-LB > ε, all 6 configs | **VERIFIED** |
-| C4 | Thm 3.10 impossibility | symbolic + MC | loss ≥ 1−ε, all 6 configs | **VERIFIED** |
-| C5 | Thm 3.11 median-of-three | symbolic + MC | loss·n/d ≤ 0.325 (bounded) | **VERIFIED** |
-| C6 | Thm 3.12 proper Ω(d_γ ln(1/ε)/ε) | symbolic + MC | P[≥d unseen] ≥ ½; ratio unbounded | **VERIFIED** |
+| C1 | Def 3.1/3.2 γ-graph dim | exhaustive | dim = d exactly, OIG ≤ 3 | **SCOPED PASS** |
+| C2 | Thm 3.5 Ω(d_γ/ε) proper | symbolic + MC | E[loss] > ε, all 12 configs; matches closed form | **SCOPED PASS** |
+| C3 | Thm 3.8 finite-agg separation | exhaustive + symbolic | loss-LB > ε, all 6 configs | **SCOPED PASS** |
+| C4 | Thm 3.10 impossibility | symbolic + MC | loss ≥ 1−ε, all 6 configs | **SCOPED PASS** |
+| C5 | Thm 3.11 median-of-three | symbolic + MC | loss·n/d ≤ 0.325 (bounded) | **SCOPED PASS** |
+| C6 | Thm 3.12 proper Ω(d_γ ln(1/ε)/ε) | symbolic + MC | P[≥d unseen] ≥ ½; ratio unbounded | **SCOPED PASS** |
 
 **Compute:** 1 CPU core, single-threaded numpy/sympy, ~30 s total (symbolic 9 s +
 Monte-Carlo 1 s + independent checker). Seed 20260724.
 
 ## Limitations
 
-These are universally-quantified asymptotic theorems. The symbolic route verifies
-each proof's algebraic content over the parameter domain and the exhaustive route
-covers the finite constructions; the Monte-Carlo is scoped corroboration that
-confirms the exact constructions behave as predicted at scale. A full Lean/Coq
-formalization is out of scope for a CPU-only reproduction. The earlier
-single-point toy checks are retained under each claim page as a *Historical
-rejected baseline*.
+These are universally-quantified asymptotic theorems. The symbolic route
+reconstructs the proof algebra, the exhaustive route covers finite versions of
+the constructions, and Monte-Carlo is scoped corroboration. None of these is a
+foundational Lean/Coq formalization. The earlier single-point toy checks are
+retained under each claim page as a *Historical rejected baseline*.
 
 ## Reproduce
 
 ```bash
-pip install -q uv && uv sync --frozen
-.venv/bin/python repro/src/verify_all.py --output-dir outputs   # 30 symbolic + MC + independent check
+uv sync --frozen
+uv run python repro/src/run_publication_gate.py
 ```
 
-Evidence branch: [`orx/rigorous-symbolic-verification`](https://github.com/MachineLearning-Nerd/icml26-repro-qXlovWytwg-interpolation-aggregation/tree/orx/rigorous-symbolic-verification)
-(`ad6afb0`). Full logbook: [HF Space DineshAI/qXlovWytwg](https://huggingface.co/spaces/DineshAI/qXlovWytwg).
+The historical branch roles and merge disposition are recorded in
+[`BRANCH_AUDIT.md`](../../BRANCH_AUDIT.md). Full logbook: [HF Space
+DineshAI/qXlovWytwg](https://huggingface.co/spaces/DineshAI/qXlovWytwg).
+
+## Citation
+
+```bibtex
+@article{hogsgard2026interplay,
+  title         = {The Interplay Between Interpolation and Aggregation in Regression: Optimal Sample Complexity},
+  author        = {Mikael M{\o}ller H{\o}gsgaard and Kasper Green Larsen and Liang-Yu Zou},
+  journal       = {arXiv preprint arXiv:2605.29819},
+  year          = {2026},
+  eprint        = {2605.29819},
+  archivePrefix = {arXiv}
+}
+```
+
+## Thank you
+
+Thank you to Mikael Møller Høgsgaard, Kasper Green Larsen, and Liang-Yu Zou
+for making this theoretical work and its source available. This report is an
+independent reconstruction, not the authors' official implementation.

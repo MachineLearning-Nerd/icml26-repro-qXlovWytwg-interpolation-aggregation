@@ -1,30 +1,24 @@
-# Status — qXlovWytwg
+# Status
 
-Current step: publication queued for the shared Hugging Face drain.
-
-The source contains all six anchored claims with full construction/proof text:
-gamma-graph dimension, proper aggregation lower bound, finite interpolating
-aggregation separation, infinite-class failure, median-of-three upper bound,
-and the proper-learner logarithmic separation. The source archive is pinned
-locally; no author implementation or external dataset is required.
-
-`repro/src/verify_aggregation.py` now passes all six source-grounded finite
-certificates. It checks 32 gamma-shattering patterns, the exact proper-rule
-hard distribution, finite interpolating-rule zero unions, the infinite-class
-large-universe condition, 90 median-of-three identities, and the proper
-learner's logarithmic separation. Two unit tests and
-`outputs/publication_gate.json` pass. An early adversarial audit rejected an
-invalid pointwise-median assumption; the retained C5 certificate uses only the
-valid source pair-event bound.
-
-Public GitHub: `MachineLearning-Nerd/icml26-repro-qXlovWytwg-interpolation-aggregation`
-at commit `727fb3b`. Trackio has individual C1--C6 pages, methods, controls,
-tests, and an explicit scope/cost conclusion.
-
-FULL_GATE_READY: qXlovWytwg
-
-The gate-complete project is atomically queued in
-`icml-2026-reproduction-challenge/scripts/backlog.json`. The shared drain
-exclusively owns Space creation, artifact upload, and public readback.
-
-Next: await shared-drain publication/readback; no direct HF publish is allowed.
+- **Scoped result:** 6/6 claim contracts pass: 30 symbolic/exhaustive checks,
+  39 Monte-Carlo corroboration configurations, an independent raw-output
+  checker, and regression tests.
+- **Paper-level result:** INCONCLUSIVE. The paper's claims are universal
+  asymptotic theorems; finite constructions and symbolic proof-algebra checks
+  are not a foundational proof formalization.
+- **Pinned source:** `source/arxiv-2605.29819.tar`, SHA-256
+  `6e752d4e47e65b1c37a3dc6f25c31de059ae4de6d83d40397846ff850fe25aec`.
+- **Primary entrypoint:** `repro/src/verify_all.py`; the publication gate runs
+  it through `repro/src/run_publication_gate.py` and records the explicit
+  boundary in `outputs/publication_gate.json`.
+- **Claim producers:** C1–C6 are implemented in
+  `repro/src/rigorous/c1_gamma_graph.py` through
+  `repro/src/rigorous/c6_proper_learner.py`; finite corroboration is in
+  `repro/src/monte_carlo.py`; independent checks are in
+  `repro/src/independent_check.py`.
+- **Historical evaluator record:** the prior toy state was judged `6/12`; no
+  new judge score is claimed.
+- **Branches:** `orx/rigorous-symbolic-verification` is integrated into
+  `main`; both historical branch roles are documented in
+  [`BRANCH_AUDIT.md`](BRANCH_AUDIT.md), and final publication keeps `main`
+  only.

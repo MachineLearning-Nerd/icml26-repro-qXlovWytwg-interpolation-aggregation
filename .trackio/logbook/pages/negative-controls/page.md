@@ -1,10 +1,19 @@
-# Negative controls
-
+# Negative Controls
 
 ---
 <!-- trackio-cell
-{"type": "markdown", "id": "cell_c8551e2f943c", "created_at": "2026-07-22T12:14:57+00:00", "title": "Rule and proof controls"}
+{"type": "markdown", "id": "cell_nc1", "created_at": "2026-07-24T16:00:00+00:00", "title": "C2/C3 proper-vs-interpolating"}
 -->
-## Negative controls
+The mean r(0,1)=0.5 of inputs {0,1} is interpolating but NOT proper, confirming C3's stronger hypothesis is needed beyond C2's proper-rule bound. Retained from the finite certificate and still checked.
 
-The arithmetic mean of 0 and 1 is 0.5: it is interpolating but not proper, so C3 cannot be reduced to C2. During adversarial review the verifier also rejected an unsupported claim that median-of-three must pointwise improve on one interpolator; it retains only the valid source pair-event upper bound.
+---
+<!-- trackio-cell
+{"type": "markdown", "id": "cell_nc2", "created_at": "2026-07-24T16:00:00+00:00", "title": "C5 pair-event bound retained"}
+-->
+The median bound uses the valid source pair-event bound q^2(3-2q)<=3q^2 (slack 2q^3>=0), NOT an invalid pointwise improvement over one interpolator. An earlier adversarial audit rejected the latter.
+
+---
+<!-- trackio-cell
+{"type": "markdown", "id": "cell_nc3", "created_at": "2026-07-24T16:00:00+00:00", "title": "C6 domain guard"}
+-->
+The log-separation check only uses eps < 1/(64e) (the theorem's stated domain); including eps >= 1/(64e) would make the n-bound negative/vacuous.

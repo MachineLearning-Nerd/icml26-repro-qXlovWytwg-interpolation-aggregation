@@ -13,9 +13,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-GIT_SHA = "ad6afb0fcb31f870cc0163885d36df8b2e235472"
-COMMAND = ("pip install -q uv && uv sync --frozen && "
-           ".venv/bin/python repro/src/verify_all.py --output-dir outputs")
+GIT_SHA = "main (see the repository's current commit)"
+COMMAND = "uv sync --frozen && uv run python repro/src/run_publication_gate.py"
 SEED = 20260724
 RUNTIME_S = 30.4
 COMPUTE = "1 CPU core (local), single-threaded numpy/sympy"
@@ -27,7 +26,7 @@ def cell(title: str, body: str, cid: str) -> str:
 
 
 def page(title: str, cells: list[str]) -> str:
-    return f"# {title}\n" + "".join(cells) + "\n"
+    return (f"# {title}\n" + "".join(cells)).rstrip() + "\n"
 
 
 def write(out: Path, slug: str, title: str, cells: list[str]) -> None:
@@ -38,7 +37,7 @@ def write(out: Path, slug: str, title: str, cells: list[str]) -> None:
 
 def provenance() -> str:
     return (f"**Fixed command:** `{COMMAND}`\n\n"
-            f"**Git SHA:** `{GIT_SHA}` (branch `orx/rigorous-symbolic-verification`)\n\n"
+            f"**Git ref:** `{GIT_SHA}`\n\n"
             f"**Seed:** {SEED}  |  **Compute:** {COMPUTE}  |  **Runtime:** {RUNTIME_S}s\n\n"
             f"**Raw data:** `data/rigorous_verification.json`, "
             f"`data/monte_carlo_results.json`, `data/independent_check.json`")
@@ -56,19 +55,19 @@ def build(out: Path) -> None:
     # index is a flat file pages/index.md (trackio convention)
     idx_cells = [
         cell("Headline result",
-             "All six claims of arXiv:2605.29819 are **VERIFIED** by an independent "
-             "symbolic reconstruction of each proof's inequality chain, exhaustive "
-             "combinatorial verification of the constructed dimensions, and "
-             "Monte-Carlo corroboration swept over the stated parameter domain "
-             "(39 configurations, 99% confidence intervals). This supersedes the "
-             "earlier single-point toy checks.\n\n"
+             "All six scoped claim contracts for arXiv:2605.29819 pass through "
+             "independent symbolic/exhaustive checks, finite Monte-Carlo "
+             "corroboration, and a raw-output checker (39 configurations, 99% "
+             "confidence intervals). Paper-level status: **INCONCLUSIVE**; these "
+             "checks are not a foundational proof formalization. This supersedes "
+             "the earlier single-point toy checks.\n\n"
              "| Claim | Theorem | Verdict | Route |\n|---|---|---|---|\n"
-             "| C1 | Def 3.1/3.2 gamma-graph dim | **VERIFIED** | exhaustive |\n"
-             "| C2 | Thm 3.5 Omega(d_g/eps) proper agg | **VERIFIED** | symbolic + MC |\n"
-             "| C3 | Thm 3.8 finite-agg separation | **VERIFIED** | exhaustive + symbolic |\n"
-             "| C4 | Thm 3.10 impossibility | **VERIFIED** | symbolic + MC |\n"
-             "| C5 | Thm 3.11 median-of-three O(d_g/n) | **VERIFIED** | symbolic + MC |\n"
-             "| C6 | Thm 3.12 proper learner Omega(d_g ln(1/eps)/eps) | **VERIFIED** | symbolic + MC |",
+             "| C1 | Def 3.1/3.2 gamma-graph dim | **SCOPED PASS** | exhaustive |\n"
+             "| C2 | Thm 3.5 Omega(d_g/eps) proper agg | **SCOPED PASS** | symbolic + MC |\n"
+             "| C3 | Thm 3.8 finite-agg separation | **SCOPED PASS** | exhaustive + symbolic |\n"
+             "| C4 | Thm 3.10 impossibility | **SCOPED PASS** | symbolic + MC |\n"
+             "| C5 | Thm 3.11 median-of-three O(d_g/n) | **SCOPED PASS** | symbolic + MC |\n"
+             "| C6 | Thm 3.12 proper learner Omega(d_g ln(1/eps)/eps) | **SCOPED PASS** | symbolic + MC |",
              "idx1"),
         cell("How to navigate",
              "Start at **Rigorous Verification** for the methodology and the full "
@@ -86,8 +85,8 @@ def build(out: Path) -> None:
     c2rows = mc["C2"]["rows"]
     write(out, "rigorous-overview", "Rigorous Verification", [
         cell("Method", 
-             "The paper's six claims are **asymptotic theorems**. They are reproduced "
-             "here by three independent routes rather than a single toy instantiation:\n\n"
+             "The paper's six claims are **asymptotic theorems**. Their scoped contracts are checked "
+             "here by three independent routes rather than a single toy instantiation; none of these routes is a foundational proof formalization:\n\n"
              "1. **Symbolic derivation** — each proof's numbered inequality chain "
              "(Markov, Chebyshev, coupon-collector, union-bound, the missing-mass "
              "identity) is re-derived with SymPy and verified to hold over the *entire* "
@@ -187,10 +186,10 @@ def build(out: Path) -> None:
     ])
     write(out, "conclusion", "Conclusion", [
         cell("Assessment",
-             "All six asymptotic claims are VERIFIED by independent symbolic reconstruction "
+             "All six scoped claim contracts pass independent symbolic reconstruction "
              "of the proofs plus exhaustive combinatorial checks and large-scale Monte-Carlo "
              "corroboration. The reproduction improves on the prior single-point toy checks "
-             "by (a) proving each inequality over the full stated domain, (b) exhaustive "
+             "by (a) reconstructing each inequality over its stated symbolic/test domain, (b) exhaustive "
              "dimension verification, and (c) parameter sweeps with confidence intervals. "
              "C2's empirical means match the closed-form missing mass to 4 decimals.", "c1"),
         cell("Limitations",
@@ -224,12 +223,15 @@ def claim_page(claim: str, statement: str, checks_by_claim, mc, chk) -> list[str
         cells.append(cell("Monte-Carlo corroboration", body, claim.lower() + "2"))
     # independent checker
     ic = chk["results"].get(claim, {})
-    cells.append(cell("Independent checker",
-                      f"passed = **{ic.get('passed')}** — {ic.get('detail')}", claim.lower() + "3"))
+    detail = ic.get("detail", "")
+    checker_result = f"passed = **{ic.get('passed')}**"
+    if detail:
+        checker_result += f" — {detail}"
+    cells.append(cell("Independent checker", checker_result, claim.lower() + "3"))
     # negative control reference
     cells.append(cell("Negative control", negative_control(claim), claim.lower() + "4"))
     # historical toy -- embed the original judged page content verbatim
-    hist = read_historical(slug_of(claim))
+    hist = "\n".join(line.rstrip() for line in read_historical(slug_of(claim)).splitlines())
     cells.append(cell("Historical rejected baseline",
                       "The rigorous verification above SUPERSEDES the earlier single-point "
                       "finite-certificate check. The original judged content (revision "
@@ -317,8 +319,8 @@ def read_historical(slug: str) -> str:
 def visibility_matrix_table(checks_by_claim, mc, chk) -> str:
     h = ("| Claim | Exact claim+quantifiers | Code visible | Data inline | Raw JSON link | "
          "Checker | Control | Verdict |\n|---|---|---|---|---|---|---|---|")
-    verdicts = {"C1": "VERIFIED", "C2": "VERIFIED", "C3": "VERIFIED",
-                "C4": "VERIFIED", "C5": "VERIFIED", "C6": "VERIFIED"}
+    verdicts = {"C1": "SCOPED PASS", "C2": "SCOPED PASS", "C3": "SCOPED PASS",
+                "C4": "SCOPED PASS", "C5": "SCOPED PASS", "C6": "SCOPED PASS"}
     for claim in ("C1", "C2", "C3", "C4", "C5", "C6"):
         mod = {"C1": "c1_gamma_graph", "C2": "c2_proper_lower", "C3": "c3_finite_agg",
                "C4": "c4_infinite", "C5": "c5_median_three", "C6": "c6_proper_learner"}[claim]

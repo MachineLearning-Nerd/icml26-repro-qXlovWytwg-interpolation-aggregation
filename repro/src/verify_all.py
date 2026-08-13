@@ -14,6 +14,7 @@ exits nonzero if any check fails.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -21,6 +22,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+SOURCE_ARCHIVE = ROOT / "source" / "arxiv-2605.29819.tar"
+SOURCE_SHA256 = "6e752d4e47e65b1c37a3dc6f25c31de059ae4de6d83d40397846ff850fe25aec"
 sys.path.insert(0, str(ROOT))
 
 from repro.src.rigorous.evidence import Report, write_json
@@ -52,6 +55,15 @@ def run_independent_check(output_dir: Path) -> dict:
     return json.loads((output_dir / "independent_check.json").read_text())
 
 
+def verify_source_archive() -> dict:
+    if not SOURCE_ARCHIVE.is_file():
+        raise FileNotFoundError(f"missing pinned source archive: {SOURCE_ARCHIVE}")
+    digest = hashlib.sha256(SOURCE_ARCHIVE.read_bytes()).hexdigest()
+    if digest != SOURCE_SHA256:
+        raise ValueError(f"source archive hash mismatch: {digest}")
+    return {"archive": str(SOURCE_ARCHIVE.relative_to(ROOT)), "sha256": digest}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs")
@@ -59,6 +71,7 @@ def main() -> int:
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
+    source = verify_source_archive()
     report = Report()
     t0 = time.time()
     for mod in (c1_gamma_graph, c2_proper_lower, c3_finite_agg, c4_infinite,
@@ -89,6 +102,7 @@ def main() -> int:
     summary = {
         "paper": "qXlovWytwg",
         "arxiv": "2605.29819",
+        "source": source,
         "symbolic_checks_passed": sum(1 for c in report.checks if c.passed),
         "symbolic_checks_total": len(report.checks),
         "monte_carlo": mc_summary,

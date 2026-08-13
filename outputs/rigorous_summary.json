@@ -1,6 +1,10 @@
 {
   "paper": "qXlovWytwg",
   "arxiv": "2605.29819",
+  "source": {
+    "archive": "source/arxiv-2605.29819.tar",
+    "sha256": "6e752d4e47e65b1c37a3dc6f25c31de059ae4de6d83d40397846ff850fe25aec"
+  },
   "symbolic_checks_passed": 30,
   "symbolic_checks_total": 30,
   "monte_carlo": {

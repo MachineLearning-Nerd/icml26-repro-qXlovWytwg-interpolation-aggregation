@@ -11,7 +11,7 @@
     "C2_proper_aggregation_lower_bound": {
       "d_gamma": 64,
       "epsilon": 0.015625,
-      "expected_cutoff_loss": 0.2948948097757621,
+      "expected_cutoff_loss": 0.06603816295036534,
       "n": 2,
       "theorem_threshold": 0.015625
     },

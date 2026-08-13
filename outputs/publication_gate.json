@@ -1,6 +1,32 @@
 {
-  "claims_passed": 6,
+  "arxiv": "2605.29819",
+  "command": "uv sync --frozen && uv run python repro/src/run_publication_gate.py",
+  "current_claim_verdicts": {
+    "C1": "SCOPED_PASS",
+    "C2": "SCOPED_PASS",
+    "C3": "SCOPED_PASS",
+    "C4": "SCOPED_PASS",
+    "C5": "SCOPED_PASS",
+    "C6": "SCOPED_PASS"
+  },
+  "evidence": {
+    "independent": "outputs/independent_check.json",
+    "legacy_finite": "outputs/verification.json",
+    "monte_carlo": "outputs/mc/monte_carlo_results.json",
+    "symbolic": "outputs/rigorous_verification.json"
+  },
+  "gate": "scoped_audit_passed",
+  "monte_carlo_configs": 39,
+  "overall_status": "INCONCLUSIVE",
   "paper": "qXlovWytwg",
+  "paper_claims_total": 6,
+  "paper_claims_verified": 0,
   "publication_gate_passed": true,
+  "scoped_claims_supported": 6,
+  "scoped_claims_total": 6,
+  "source_sha256": "6e752d4e47e65b1c37a3dc6f25c31de059ae4de6d83d40397846ff850fe25aec",
+  "status_note": "All six scoped claim contracts pass through symbolic/exhaustive checks, finite Monte-Carlo corroboration, and an independent checker. These are not a foundational proof formalization or independent proof of the paper's universally quantified theorems.",
+  "symbolic_checks_passed": 30,
+  "symbolic_checks_total": 30,
   "tests_passed": true
 }

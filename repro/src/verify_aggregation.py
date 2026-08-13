@@ -38,7 +38,7 @@ def check_gamma_graph_dimension() -> dict:
 def check_proper_lower_bound() -> dict:
     """C2: exact expectation for the source's heavy-point hard distribution."""
     d, epsilon, n = 64, 1.0 / 64.0, 2
-    probabilities = (1.0 - 16.0 * epsilon,) + (16.0 * epsilon / (d - 1),) * (d - 1)
+    probabilities = (1.0 - 4.0 * epsilon,) + (4.0 * epsilon / (d - 1),) * (d - 1)
     assert abs(sum(probabilities) - 1.0) < 1e-12 and n <= d / (32.0 * epsilon)
     # The adversarial interpolator is zero exactly on sampled support points;
     # every proper aggregation of copies preserves the same unseen-point error.

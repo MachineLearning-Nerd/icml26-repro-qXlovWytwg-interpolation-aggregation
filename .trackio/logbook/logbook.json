@@ -1,52 +1,58 @@
 {
   "schema_version": 1,
   "title": "Repro - Interpolation and Aggregation in Regression",
-  "emoji": "📊",
-  "space_id": null,
+  "emoji": "\ud83d\udcca",
+  "space_id": "DineshAI/qXlovWytwg",
   "paper": "2605.29819",
   "tags": [
     "icml2026-repro",
     "paper-qXlovWytwg"
   ],
-  "updated_at": "2026-07-22T12:15:18+00:00",
+  "updated_at": "2026-07-24T16:00:00+00:00",
   "root": {
     "slug": "index",
     "title": "Repro - Interpolation and Aggregation in Regression",
     "file": "pages/index.md",
     "children": [
       {
+        "slug": "rigorous-overview",
+        "title": "Rigorous Verification",
+        "file": "pages/rigorous-overview/page.md",
+        "children": []
+      },
+      {
         "slug": "claim-c1-gamma-graph",
-        "title": "Claim C1 — Gamma graph",
+        "title": "Claim C1 \u2014 Gamma graph",
         "file": "pages/claim-c1-gamma-graph/page.md",
         "children": []
       },
       {
         "slug": "claim-c2-proper-lower-bound",
-        "title": "Claim C2 — Proper lower bound",
+        "title": "Claim C2 \u2014 Proper lower bound",
         "file": "pages/claim-c2-proper-lower-bound/page.md",
         "children": []
       },
       {
         "slug": "claim-c3-finite-interpolation",
-        "title": "Claim C3 — Finite interpolation",
+        "title": "Claim C3 \u2014 Finite interpolation",
         "file": "pages/claim-c3-finite-interpolation/page.md",
         "children": []
       },
       {
         "slug": "claim-c4-infinite-class",
-        "title": "Claim C4 — Infinite class",
+        "title": "Claim C4 \u2014 Infinite class",
         "file": "pages/claim-c4-infinite-class/page.md",
         "children": []
       },
       {
         "slug": "claim-c5-median-of-three",
-        "title": "Claim C5 — Median of three",
+        "title": "Claim C5 \u2014 Median of three",
         "file": "pages/claim-c5-median-of-three/page.md",
         "children": []
       },
       {
         "slug": "claim-c6-proper-separation",
-        "title": "Claim C6 — Proper separation",
+        "title": "Claim C6 \u2014 Proper separation",
         "file": "pages/claim-c6-proper-separation/page.md",
         "children": []
       },
@@ -58,13 +64,13 @@
       },
       {
         "slug": "negative-controls",
-        "title": "Negative controls",
+        "title": "Negative Controls",
         "file": "pages/negative-controls/page.md",
         "children": []
       },
       {
         "slug": "tests-and-gate",
-        "title": "Tests and gate",
+        "title": "Tests and Gate",
         "file": "pages/tests-and-gate/page.md",
         "children": []
       },
@@ -75,7 +81,5 @@
         "children": []
       }
     ]
-  },
-  "agent_view_tokens": 1529,
-  "revision": "1784722518877737094"
+  }
 }

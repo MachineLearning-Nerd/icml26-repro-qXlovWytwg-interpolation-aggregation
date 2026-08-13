@@ -1,7 +1,9 @@
 """marimo notebook: The Interplay Between Interpolation and Aggregation in Regression.
 
 Tutorial walk-through of the central claim (median-of-three is optimal at
-Theta(d_gamma/eps)) with the already-produced evidence inline. Run with
+Theta(d_gamma/eps)) with the already-produced scoped evidence inline. The
+paper-level result is inconclusive because finite evidence is not a proof of
+universal asymptotic theorems. Run with
 `marimo edit notebooks/interpolation_aggregation.py` or `marimo run ...`.
 """
 import marimo
